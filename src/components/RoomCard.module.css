@@ -1,0 +1,57 @@
+.card {
+  display: block;
+  padding: 15px 15px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.card:active {
+  background: #fafafa;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 24px;
+}
+
+.room {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.capacity {
+  color: var(--muted);
+}
+
+.label {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.class {
+  background: var(--class);
+}
+
+.free {
+  background: var(--free);
+  color: var(--free-text);
+}
+
+.booked {
+  background: var(--booked);
+  color: var(--navy);
+}
+
+.text {
+  margin-top: 10px;
+  color: var(--muted);
+}
+
+.bar {
+  margin-top: 11px;
+}

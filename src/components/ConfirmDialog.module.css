@@ -1,0 +1,57 @@
+.dialog {
+  width: calc(100% - 40px);
+  max-width: 340px;
+  margin: auto;
+  padding: 20px;
+  border: 0;
+  border-radius: 12px;
+  color: var(--ink);
+}
+
+.wide {
+  max-width: 440px;
+  padding: 24px;
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 40%);
+}
+
+.dialog h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.text {
+  margin-top: 8px;
+  color: var(--muted);
+}
+
+.error {
+  margin-top: 8px;
+  color: var(--error);
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.buttons button {
+  height: 44px;
+  border: 1px solid #8a8a8a;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.buttons .confirm {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+
+.buttons button:disabled {
+  opacity: 0.6;
+}

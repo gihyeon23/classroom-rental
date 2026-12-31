@@ -1,0 +1,74 @@
+/* 창이 열려도 시간표 끝까지 스크롤할 수 있게 자리를 비운다 */
+.withSheet {
+  --sheet-height: calc(326px + env(safe-area-inset-bottom));
+
+  padding-bottom: var(--sheet-height);
+}
+
+.capacity {
+  font-weight: 500;
+}
+
+.week {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.week button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 57px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.week span {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.week strong {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 21px;
+}
+
+.week button:disabled {
+  border-color: var(--line-soft);
+}
+
+.week button:disabled :is(span, strong) {
+  color: #b0b0b0;
+}
+
+.week button[aria-pressed='true'] {
+  border-color: var(--navy);
+  background: var(--navy);
+}
+
+.week button[aria-pressed='true'] :is(span, strong) {
+  color: #fff;
+}
+
+.legend {
+  margin-top: 16px;
+}
+
+.guide {
+  margin-top: 16px;
+  color: var(--muted);
+}
+
+.footer button {
+  width: 100%;
+  height: 48px;
+  border-radius: 6px;
+  background: var(--disabled);
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+}

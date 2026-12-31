@@ -1,0 +1,101 @@
+.form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.change {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.field {
+  margin-top: 16px;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* 16px보다 작으면 아이폰이 화면을 확대한다 */
+.field input,
+.field textarea {
+  display: block;
+  width: 100%;
+  height: 44px;
+  padding: 0 11px;
+  border: 1px solid #b5b5b5;
+  border-radius: 6px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+}
+
+.field textarea {
+  height: 72px;
+  padding: 9px 11px;
+  resize: vertical;
+}
+
+.field ::placeholder {
+  color: #757575;
+  font-size: 14px;
+}
+
+.field [aria-invalid='true'] {
+  border-color: var(--error);
+}
+
+.error {
+  margin-top: 6px;
+  color: var(--error);
+  font-size: 13px;
+}
+
+.help {
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.agree {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 4px;
+}
+
+.agree input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--navy);
+}
+
+.failure {
+  margin-bottom: 10px;
+  color: var(--error);
+}
+
+.submit {
+  width: 100%;
+  height: 48px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+}
+
+.submit:disabled {
+  background: var(--disabled);
+  color: var(--muted);
+}

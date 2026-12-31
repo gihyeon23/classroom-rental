@@ -1,0 +1,75 @@
+.back {
+  display: grid;
+  width: 32px;
+  height: 44px;
+  margin-left: -6px;
+  place-items: center;
+}
+
+.columns {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 29px;
+  margin-top: 20px;
+}
+
+.columns > aside {
+  position: sticky;
+  top: 24px;
+  overflow-y: auto;
+  min-height: 420px;
+  max-height: calc(100vh - 48px);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.none {
+  margin-top: 12px;
+  color: var(--muted);
+}
+
+.list {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.card {
+  display: block;
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+a.card:hover {
+  background: var(--tint);
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cardHead strong {
+  font-weight: 600;
+}
+
+.cardText {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.tip {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 13px;
+}

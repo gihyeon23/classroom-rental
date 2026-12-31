@@ -1,0 +1,62 @@
+.links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 6px;
+  background: var(--booked);
+  color: var(--navy);
+  font-weight: 600;
+}
+
+.mine {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-right: -8px;
+  padding: 0 8px;
+  font-weight: 500;
+}
+
+.date {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.dateText {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.sub {
+  color: var(--muted);
+}
+
+.arrows {
+  display: flex;
+  margin-left: auto;
+}
+
+.arrows button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+}
+
+.arrows button:disabled {
+  color: #c4c4c4;
+}
+
+.list {
+  display: grid;
+  gap: 16px;
+}
