@@ -46,6 +46,7 @@
 | | 화면 | 핵심 |
 |---|---|---|
 | U1 | [강의실 현황](docs/screens/u1-room-status.png) | 첫 화면. 지금 수업 중, 대여 중, 사용 가능 표시. 로그인 없이 본다 |
+| U1-1 | [관리자로 로그인했을 때](docs/screens/u1-1-admin-link.png) | U1에 "관리자 화면" 버튼만 더 보인다. 학생에게는 보이지 않는다 |
 | U2 | [강의실 시간표](docs/screens/u2-room-timetable.png) | 09~22시 일정. 흰색 빈 시간을 누르면 U2-1이 열린다. 로그인 없이 본다 |
 | U2-1 | [시간 선택](docs/screens/u2-1-time-select.png) | 아래에서 올라오는 창. 시작과 종료를 30분 단위 버튼으로 고른다 |
 | U3 | [로그인](docs/screens/u3-login.png) | 신청하기나 내 신청을 누를 때만 나온다. 로그인 후 고른 시간이 유지된다 |
@@ -73,10 +74,28 @@
 | A3 | [직접 등록](docs/screens/a3-manual-booking.png) | 전화, 방문 신청을 바로 승인 상태로 등록. 매주 반복 가능 |
 | A4 | [시간표 업로드](docs/screens/a4-timetable-upload.png) | 개강 때 엑셀을 올리고 미리보기에서 확인한 뒤 적용 |
 | A5 | [일정 수정](docs/screens/a5-edit-class.png) | 휴강, 보강, 시간이나 강의실 변경 |
+| A6 | [권한 없음](docs/screens/a6-no-permission.png) | 관리자가 아닌 사람이 `/admin`에 들어왔을 때. 로그인한 이메일을 보여준다 |
 
 흐름: A0 → A0-1 → A1, A3, A5. 달력의 승인 대기 예약과 "승인 대기 N건" 버튼은 A1로 바로 간다.
 
 아직 화면이 없는 기능: 승인된 예약을 관리자가 취소하기, 매주 반복 예약 한 번에 취소하기. DB 함수는 있다.
+
+## 관리자 구분
+
+설치하는 프로그램은 없다. 같은 사이트에서 신청자는 `/`, 관리자는 `/admin`을 쓴다. 로그인은 둘 다 카카오다.
+
+| `/admin`에 들어온 사람 | 보여줄 것 |
+|---|---|
+| 로그인 안 함 | 카카오 로그인. 로그인하면 `/admin`으로 돌아온다 |
+| `USER` | A6 권한 없음 |
+| `ADMIN` | A0 달력 |
+
+- 관리자는 `admin_email` 명단으로 정한다. 명단에 있으면 `ADMIN`, 없으면 `USER`다. `app_user.role`을 직접 바꾸지 않는다.
+- 로그인하기 전에 미리 넣어도 된다. 처음 로그인할 때 자동으로 관리자가 된다. 이미 가입한 사람은 바로 바뀐다.
+- 이메일은 카카오계정에 등록된 것과 같아야 한다. 명단은 Supabase 대시보드에서만 관리한다.
+- 관리자도 신청자 기능을 모두 쓴다. 관리자 메뉴의 "사용자 화면 보기"와 U1-1의 "관리자 화면"으로 오간다.
+- 화면에서는 `supabase.rpc('is_admin')`으로 확인한다. 화면을 가리는 것은 안내용이고, 실제 권한은 DB가 막는다.
+- 학과 사무실 PC는 여럿이 함께 쓰므로 모든 관리자 화면에 로그아웃을 둔다. 계정은 각자 쓴다. 누가 승인했는지 `reservation.processed_by`에 남는다.
 
 ## 규칙
 
@@ -95,11 +114,12 @@
 
 ## DB
 
-[`supabase/migrations/20261231000000_init.sql`](supabase/migrations/20261231000000_init.sql)이 기준이다. 중복 예약, 수업과 겹침, 권한은 DB가 막는다. 화면 검사는 안내용이다.
+[`supabase/migrations/20261231000000_init.sql`](supabase/migrations/20261231000000_init.sql)이 기준이고, 바뀐 내용은 `supabase/migrations`에 날짜순으로 쌓는다. 중복 예약, 수업과 겹침, 권한은 DB가 막는다. 화면 검사는 안내용이다.
 
 | 테이블 | 내용 |
 |---|---|
 | `app_user` | 이름, 소속, 연락처, 역할(`USER`, `ADMIN`). 첫 로그인 때 자동 생성 |
+| `admin_email` | 관리자 이메일 명단. 화면에서는 읽을 수 없다 |
 | `classroom` | 강의실 번호, 정원, 대여 가능 여부 |
 | `academic_term` | 학기 기간. 이 기간에만 수업이 적용된다 |
 | `class_schedule` | 매주 반복되는 수업. `day_of_week`는 1이 월요일 |
@@ -113,6 +133,7 @@
 | 함수 | 누가 | 하는 일 |
 |---|---|---|
 | `get_timetable` | 누구나 | 특정 날짜의 수업과 예약 시간. 신청자 정보는 없다 |
+| `is_admin` | 누구나 | 지금 로그인한 사람이 관리자인지 |
 | `create_reservation` | 로그인 | 신청 |
 | `update_my_reservation` | 로그인 | 승인 전 내 신청 수정 |
 | `cancel_my_reservation` | 로그인 | 내 신청 취소 |
@@ -129,8 +150,10 @@
 
 ## 시작하기
 
+개발용 Supabase 프로젝트는 1~3번과 5번이 끝나 있다. SQL을 다시 실행하지 않는다.
+
 1. Supabase에서 새 프로젝트를 만든다. 정보바다 프로젝트를 쓰지 않는다.
-2. SQL Editor에서 `init.sql`, `seed.sql`을 순서대로 한 번씩 실행한다.
+2. SQL Editor에서 `supabase/migrations`의 파일을 이름순으로, 그다음 `seed.sql`을 한 번씩 실행한다.
 3. 카카오 디벨로퍼스에서 앱을 만들고 비즈 앱으로 전환한 뒤, Supabase Auth에 카카오를 연결한다.
 4. 화면 프로젝트의 `.env`에 아래 값을 넣는다.
 
@@ -139,11 +162,10 @@
    VITE_SUPABASE_PUBLISHABLE_KEY=
    ```
 
-5. 사이트에 한 번 로그인한 뒤, SQL Editor에서 관리자를 지정한다.
+5. SQL Editor에서 관리자를 명단에 넣는다. 빼려면 명단에서 지운다.
 
    ```sql
-   update public.app_user set role = 'ADMIN'
-   where auth_user_id = (select id from auth.users where email = '관리자 이메일');
+   insert into public.admin_email (email, memo) values ('카카오계정 이메일', '이름');
    ```
 
 ## 개발 규칙
@@ -160,6 +182,6 @@
 
 1. 프로젝트 기본 틀, U1 강의실 현황, U2 강의실 시간표
 2. 카카오 로그인, U4 신청서, U5 내 신청
-3. A0 달력, A0-1 하루 시간표, A1 신청 관리, A2 거절 사유
+3. `/admin` 접근 확인과 A6 권한 없음, U1-1, A0 달력, A0-1 하루 시간표, A1 신청 관리, A2 거절 사유
 4. A3 직접 등록, A5 일정 수정
 5. A4 시간표 업로드
