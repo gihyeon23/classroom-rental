@@ -1,205 +1,172 @@
-# 강의실 대여 사이트
+<p align="center">
+  <img src="docs/cover.jpg" alt="강의실 대여 사이트의 강의실 현황, 시간 선택, 관리자 달력 화면">
+</p>
 
-인천대학교 정보통신공학과 강의실을 웹에서 빌리고 관리하는 서비스.
+<h1 align="center">강의실 대여</h1>
 
-지금은 강의실을 빌리려면 학과 사무실에 직접 와야 하고, 종이 달력을 보고 가능한지 판단한다. 이걸 사이트 하나로 바꾼다. 문을 여는 일은 지금처럼 학과 사무실에서 한다.
+<p align="center">
+  인천대학교 정보통신공학과 강의실을 폰으로 빌리고, 학과 사무실에서 한 화면으로 관리하는 웹 서비스
+</p>
 
-> 이 문서는 개발자와 AI 개발 도구가 함께 읽는 기준 문서다. 화면은 `docs/screens`, DB는 `supabase`를 따른다. 서로 다르면 짐작하지 말고 확인한다.
+<p align="center">
+  <img src="https://img.shields.io/badge/React_19-2b2466?logo=react&logoColor=white" alt="React 19">
+  <img src="https://img.shields.io/badge/Vite-2b2466?logo=vite&logoColor=white" alt="Vite">
+  <img src="https://img.shields.io/badge/Supabase-2b2466?logo=supabase&logoColor=white" alt="Supabase">
+  <img src="https://img.shields.io/badge/PostgreSQL-2b2466?logo=postgresql&logoColor=white" alt="PostgreSQL">
+  <img src="https://img.shields.io/badge/Vercel-2b2466?logo=vercel&logoColor=white" alt="Vercel">
+</p>
 
-## 사용자
+<p align="center">
+  <a href="https://classroom-rental.vercel.app"><b>사이트 열기</b></a>
+  &nbsp;·&nbsp;
+  <a href="docs/DEVELOPMENT.md">개발 문서</a>
+</p>
 
-| 구분 | 기기 | 하는 일 |
+> 개인이 만든 프로토타입입니다. 학과의 공식 서비스가 아니며, 신청해도 실제로 강의실이 예약되지 않습니다.
+
+## 왜 만들었나
+
+강의실을 빌리려면 학과 사무실에 직접 가야 합니다. 사무실에서는 종이 달력과 수업 시간표를 보며 비어 있는지 확인합니다.
+
+| | 지금 | 강의실 대여 |
 |---|---|---|
-| 신청자 (학생, 대학원생, 교수) | 모바일, QR로 접속 | 현황 확인, 신청, 수정, 취소 |
-| 관리자 (조교, 근로학생) | 학과 사무실 PC | 승인, 거절, 직접 등록, 시간표 관리 |
-
-## 기술
-
-| 구분 | 선택 |
-|---|---|
-| 화면 | React 19, Vite, JavaScript (TypeScript 아님) |
-| 라우팅, 스타일, 아이콘 | react-router-dom 6, CSS Modules, lucide-react |
-| DB, 로그인, 권한 | Supabase (PostgreSQL, Auth, RLS) |
-| 로그인 | 카카오. Google은 나중에 추가 |
-| 배포 | Vercel. 화면만 올리고 서버 함수는 쓰지 않는다. `vercel.json`이 `/admin` 같은 주소를 `index.html`로 보낸다 |
-
-별도의 백엔드 서버는 만들지 않는다. 나중에 정보바다(React, Spring Boot, PostgreSQL)와 합칠 수 있어서 화면 기술과 DB 이름 규칙을 맞췄다.
+| 빈 강의실 확인 | 사무실에 가서 물어본다 | 로그인 없이 폰으로 본다 |
+| 신청 | 방문해서 말한다 | 빈 시간을 눌러 신청한다 |
+| 겹치는지 확인 | 사람이 달력을 보고 판단한다 | DB가 자동으로 막는다 |
+| 결과 확인 | 사무실에 다시 물어본다 | 내 신청에서 결과와 사유를 본다 |
 
 ## 화면
 
-화면 속 강의실 번호(301~306호), 이름, 과목은 예시다. 실제 데이터는 `supabase/seed.sql`에 있다. 색과 배치는 화면 이미지를 따른다.
-
-| 색 | 뜻 |
-|---|---|
-| `#cfe4f7` | 하루 막대의 빈 시간 |
-| `#e3f0fb` | 사용 가능 라벨(글자는 `#1b5fa8`), U2-1에서 고른 시간(테두리는 `#2b2466`) |
-| 흰색 | 시간표(U2, U2-1, A0-1, A3, A5)의 빈 시간 |
-| `#e4e3f0` | 예약, 승인. 글자는 `#2b2466` |
-| `#d98500` 점선 테두리 | 승인 대기 |
-| 회색 | 수업, 지난 시간 |
-| `#b3261e` | 거절, 오류 |
-
-일정 색은 이 뜻으로만 쓴다. 색만으로 구분하지 않고 글자나 범례를 함께 둔다.
-
 ### 신청자 (모바일)
 
-| | 화면 | 핵심 |
-|---|---|---|
-| U1 | [강의실 현황](docs/screens/u1-room-status.png) | 첫 화면. 지금 수업 중, 대여 중, 사용 가능 표시. 로그인 없이 본다 |
-| U1-1 | [관리자로 로그인했을 때](docs/screens/u1-1-admin-link.png) | U1에 "관리자 화면" 버튼만 더 보인다. 학생에게는 보이지 않는다 |
-| U2 | [강의실 시간표](docs/screens/u2-room-timetable.png) | 09~22시 일정. 흰색 빈 시간을 누르면 U2-1이 열린다. 로그인 없이 본다 |
-| U2-1 | [시간 선택](docs/screens/u2-1-time-select.png) | 아래에서 올라오는 창. 시작과 종료를 30분 단위 버튼으로 고른다 |
-| U3 | [로그인](docs/screens/u3-login.png) | 신청하기나 내 신청을 누를 때만 나온다. 로그인 후 고른 시간이 유지된다 |
-| U4 | [신청서](docs/screens/u4-request-form.png) | 이름, 소속, 연락처는 다음 신청 때 자동으로 채운다. 개인정보 동의 필수 |
-| U5 | [내 신청](docs/screens/u5-my-requests.png) | 결과와 거절 사유 확인. 승인 전에는 수정과 취소, 승인 후에는 취소만 |
-
-흐름: U1 → U2 → U2-1 → U3 → U4 → U5. 이미 로그인했으면 U3은 건너뛴다.
-
-시간 선택 (U2-1)
-
-- 누른 위치와 가까운 30분 단위 시각을 시작으로 잡고, 기본 길이는 1시간이다. 다음 일정까지 1시간이 안 되면 그 전까지만 잡는다.
-- 시작은 누른 빈 시간 안에서만, 종료는 시작 30분 뒤부터 다음 일정 전까지만 보여준다. 지난 시간은 나오지 않는다.
-- 시작을 바꿔서 종료가 맞지 않게 되면 종료를 다시 1시간 뒤로 맞춘다.
-- 고른 시간은 시간표와 신청 버튼에 바로 표시한다. 버튼 높이는 44px 이상으로 한다.
-- 창을 닫으면 선택이 취소된다. 로그인이나 신청서에서 돌아오면 고른 시간이 남아 있다.
+| 강의실 현황 | 시간 선택 | 신청서 | 내 신청 |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screens/u1-room-status.png" width="200" alt="강의실별 사용 상태와 하루 일정 막대"> | <img src="docs/screens/u2-1-time-select.png" width="200" alt="30분 단위로 시작과 종료를 고르는 창"> | <img src="docs/screens/u4-request-form.png" width="200" alt="이름, 소속, 연락처, 용도를 적는 신청서"> | <img src="docs/screens/u5-my-requests.png" width="200" alt="승인 대기, 승인, 거절된 신청 목록"> |
+| 지금 비어 있는 곳을 바로 확인 | 다음 일정 전까지만 선택 | 이름과 연락처는 다음부터 자동 입력 | 결과와 거절 사유 확인 |
 
 ### 관리자 (데스크톱)
 
-| | 화면 | 핵심 |
-|---|---|---|
-| A0 | [달력](docs/screens/a0-calendar.png) | 첫 화면. 학과 종이 달력과 같은 월간 보기. 수업은 빼고 예약만 `강의실 시간 이름`으로 표시 |
-| A0-1 | [하루 시간표](docs/screens/a0-1-day-timetable.png) | 달력에서 날짜를 누르면 열린다. 강의실별 수업과 예약, 이 날의 예약 목록 |
-| A1 | [신청 관리](docs/screens/a1-requests.png) | 신청 내용과 겹치는 일정을 보고 승인 또는 거절. [처리 후](docs/screens/a1-2-after-process.png) 다음 신청을 보여준다 |
-| A2 | [거절 사유](docs/screens/a2-reject-reason.png) | 사유는 필수. 신청자에게 그대로 보인다 |
-| A3 | [직접 등록](docs/screens/a3-manual-booking.png) | 전화, 방문 신청을 바로 승인 상태로 등록. 매주 반복 가능 |
-| A4 | [시간표 업로드](docs/screens/a4-timetable-upload.png) | 개강 때 엑셀을 올리고 미리보기에서 확인한 뒤 적용 |
-| A5 | [일정 수정](docs/screens/a5-edit-class.png) | 휴강, 보강, 시간이나 강의실 변경 |
-| A6 | [권한 없음](docs/screens/a6-no-permission.png) | 관리자가 아닌 사람이 `/admin`에 들어왔을 때. 로그인한 이메일을 보여준다 |
+| 예약 달력 | 하루 시간표 |
+|:---:|:---:|
+| <img src="docs/screens/a0-calendar.png" alt="월간 예약 달력"> | <img src="docs/screens/a0-1-day-timetable.png" alt="강의실별 하루 시간표"> |
+| 사무실 종이 달력과 같은 월간 보기 | 빈 칸을 누르면 바로 등록 |
+| **신청 관리** | **시간표 업로드** |
+| <img src="docs/screens/a1-requests.png" alt="신청 목록과 상세 내용"> | <img src="docs/screens/a4-timetable-upload.png" alt="엑셀 시간표 미리보기"> |
+| 겹치는 일정을 보면서 승인하거나 거절 | 엑셀을 올리고 미리 본 뒤 적용 |
 
-흐름: A0 → A0-1 → A1, A3, A5. 달력의 승인 대기 예약과 "승인 대기 N건" 버튼은 A1로 바로 간다.
+<sub>디자인 화면이며, 이름과 강의실 번호는 예시입니다.</sub>
 
-아직 화면이 없는 기능: 승인된 예약을 관리자가 취소하기, 매주 반복 예약 한 번에 취소하기. DB 함수는 있다.
+## 주요 기능
 
-시간표 업로드 (A4)
+**신청자**
+- 강의실별 현황과 하루 시간표 (로그인 없이 볼 수 있음)
+- 카카오 로그인, 30분 단위 시간 선택과 신청
+- 승인 전에는 수정과 취소, 승인 후에는 취소
 
-- 학교 전체 종합강의시간표 `.xlsx`를 그대로 올린다. 1행은 제목, 2행은 열 이름, 3행부터 수업이다. 열은 이름으로 찾는다.
-- 학과로 거르지 않는다. `시간표(시간)` 열에서 `[07-104:...]`처럼 7호관이고 `classroom`에 있는 강의실만 고른다.
-- 쉬는 시간이 15분 이하인 교시는 합치고, 끝나는 시각은 30분 단위로 올린다. 시간표가 빈 줄은 건너뛴 개수만 보여준다.
-- 업로드한 수업(`UPLOAD`)만 바꾼다. 대학원 수업은 파일에 없어서 직접 넣은 수업(`MANUAL`)으로 두고, 업로드해도 지우지 않는다.
-- 직접 넣은 수업과 겹치면 미리보기에 보여주고 적용을 막는다.
+**관리자**
+- 신청 승인과 거절, 전화나 방문으로 받은 예약 직접 등록
+- 매주 반복 예약, 휴강과 보강, 수업 시간과 강의실 변경
+- 학교 종합강의시간표 엑셀을 그대로 올려 학기 시간표 만들기
 
-## 관리자 구분
+## 구조
 
-설치하는 프로그램은 없다. 같은 사이트에서 신청자는 `/`, 관리자는 `/admin`을 쓴다. 로그인은 둘 다 카카오다.
+```mermaid
+flowchart LR
+  S["신청자<br/>모바일"] --> W["React 화면<br/>Vercel"]
+  A["관리자<br/>PC"] --> W
+  W -->|로그인| K["카카오<br/>Supabase Auth"]
+  W -->|조회, 함수 호출| P[("PostgreSQL<br/>Supabase")]
+  K --> P
+```
 
-| `/admin`에 들어온 사람 | 보여줄 것 |
+비용 없이 운영할 수 있게 별도의 백엔드 서버를 두지 않았습니다. 대신 예약 규칙과 권한을 PostgreSQL 안에 넣어, 화면을 거치지 않고 요청을 보내도 같은 규칙이 적용됩니다.
+
+## 신경 쓴 점
+
+### 1. 같은 시간은 DB가 막는다
+
+두 사람이 동시에 신청하면 화면에서 확인하는 것만으로는 중복 예약을 막을 수 없습니다. 그래서 시간이 겹치는 예약은 저장되지 않도록 제약 조건을 걸었습니다.
+
+```sql
+constraint reservation_no_overlap exclude using gist (
+  classroom_id with =,
+  tsrange(use_date + start_time, use_date + end_time) with &&
+) where (status in ('PENDING', 'APPROVED'))
+```
+
+수업은 매주 반복되고 휴강과 보강이 있어서 이 제약 조건만으로는 비교할 수 없습니다. 수업과 겹치는지는 트리거로 확인하고, 신청을 확인하는 동안에는 그 강의실과 날짜를 잠급니다.
+
+### 2. 다른 사람의 정보는 보이지 않는다
+
+모든 테이블에 RLS를 적용했습니다. 예약은 테이블을 직접 고칠 수 없고 `create_reservation`, `approve_reservation` 같은 DB 함수로만 바뀝니다. 다른 사람의 예약은 시간만 보이고, 이름과 연락처는 본인과 관리자만 볼 수 있습니다.
+
+### 3. 엑셀을 잘못 올려도 시간표가 망가지지 않는다
+
+학교가 배포하는 시간표는 전교 수업이 담긴 2,400여 줄짜리 엑셀입니다. 여기서 우리 강의실 수업만 골라 씁니다.
+
+- 적용하기 전에 추가되고 지워지는 수업을 먼저 보여줍니다.
+- 바뀐 수업만 고치고, 관리자가 직접 넣은 수업은 건드리지 않습니다.
+- 하나라도 겹치면 전부 취소하고 원래 시간표를 유지합니다.
+
+실제 2026학년도 2학기 파일로 시험해 우리 강의실 수업 117개를 골라냈고, 파일에 없는 대학원 수업 13개도 그대로 남는 것을 확인했습니다.
+
+### 4. 색의 뜻은 하나씩만
+
+일정에서 회색은 수업, 연보라는 예약, 점선은 승인 대기입니다. 신청자와 관리자 화면에서 같은 뜻으로 쓰고, 색만으로 구분하지 않도록 글자나 범례를 함께 두었습니다.
+
+## 기술
+
+| 구분 | 사용한 것 |
 |---|---|
-| 로그인 안 함 | 카카오 로그인. 로그인하면 `/admin`으로 돌아온다 |
-| `USER` | A6 권한 없음 |
-| `ADMIN` | A0 달력 |
+| 화면 | React 19, Vite, JavaScript, React Router, CSS Modules |
+| 데이터 | Supabase (PostgreSQL, Auth, RLS) |
+| 로그인 | 카카오 |
+| 배포 | Vercel |
+| 디자인 | Figma |
 
-- 관리자는 `admin_email` 명단으로 정한다. 명단에 있으면 `ADMIN`, 없으면 `USER`다. `app_user.role`을 직접 바꾸지 않는다.
-- 로그인하기 전에 미리 넣어도 된다. 처음 로그인할 때 자동으로 관리자가 된다. 이미 가입한 사람은 바로 바뀐다.
-- 이메일은 카카오계정에 등록된 것과 같아야 한다. 명단은 Supabase 대시보드에서만 관리한다.
-- 관리자도 신청자 기능을 모두 쓴다. 관리자 메뉴의 "사용자 화면 보기"와 U1-1의 "관리자 화면"으로 오간다.
-- 화면에서는 `supabase.rpc('is_admin')`으로 확인한다. 화면을 가리는 것은 안내용이고, 실제 권한은 DB가 막는다.
-- 학과 사무실 PC는 여럿이 함께 쓰므로 모든 관리자 화면에 로그아웃을 둔다. 계정은 각자 쓴다. 누가 승인했는지 `reservation.processed_by`에 남는다.
+## 실행하기
 
-## 규칙
+Node.js와 Supabase 프로젝트가 필요합니다. DB와 카카오 로그인 설정은 [개발 문서](docs/DEVELOPMENT.md#시작하기)에 있습니다.
 
-`임시`는 학과 사무실에 확인하기 전이라 바뀔 수 있다.
+```bash
+git clone https://github.com/gihyeon23/classroom-rental.git
+cd classroom-rental
+npm install
+```
 
-- 평일 09시부터 22시까지, 30분 단위로 신청한다.
-- 30일 뒤까지 신청할 수 있고, 승인 대기는 한 사람당 5건까지다. `임시`
-- 먼저 신청한 사람이 그 시간을 잡는다. 승인 대기 중인 시간도 다른 사람이 신청할 수 없다. `임시`
-- 사용 시작까지 승인이 없으면 만료로 보여준다. `임시`
-- 승인된 예약은 신청자가 수정할 수 없다. 취소하고 다시 신청한다.
-- 관리자는 승인한 예약도 사유를 적고 취소할 수 있다. `임시`
-- 매주 반복 등록은 관리자만 하고, 최대 6개월이다. 겹치는 날은 건너뛰고 알려준다. `임시`
-- 다른 사람에게는 예약된 시간만 보인다. 이름과 연락처는 본인과 관리자만 본다.
-- 알림 메일이나 카카오톡은 보내지 않는다. 결과는 내 신청에서, 새 신청은 관리자 화면에서 확인한다.
-- 학기가 끝나면 지난 예약의 개인정보를 지운다. `임시`
+`.env` 파일을 만들고 Supabase 프로젝트의 값을 넣습니다.
 
-## DB
+```
+VITE_SUPABASE_URL=
+VITE_SUPABASE_PUBLISHABLE_KEY=
+```
 
-[`supabase/migrations/20261231000000_init.sql`](supabase/migrations/20261231000000_init.sql)이 기준이고, 바뀐 내용은 `supabase/migrations`에 날짜순으로 쌓는다. 중복 예약, 수업과 겹침, 권한은 DB가 막는다. 화면 검사는 안내용이다.
+```bash
+npm run dev    # 개발 서버
+npm test       # 테스트
+npm run build  # 배포용 빌드
+```
 
-| 테이블 | 내용 |
-|---|---|
-| `app_user` | 이름, 소속, 연락처, 역할(`USER`, `ADMIN`). 첫 로그인 때 자동 생성 |
-| `admin_email` | 관리자 이메일 명단. 화면에서는 읽을 수 없다 |
-| `classroom` | 강의실 번호, 정원, 대여 가능 여부 |
-| `academic_term` | 학기 기간. 이 기간에만 수업이 적용된다 |
-| `class_schedule` | 매주 반복되는 수업. `day_of_week`는 1이 월요일. `source`는 업로드한 수업 `UPLOAD`, 직접 넣은 수업 `MANUAL` |
-| `class_exception` | 휴강 `CANCELED`, 보강 `MAKEUP`. 하루만 옮기는 수업은 휴강 1건과 보강 1건 |
-| `reservation` | 예약. 상태는 `PENDING`, `APPROVED`, `REJECTED`, `CANCELED` |
+<details>
+<summary><b>폴더 구조</b></summary>
 
-예약 조회는 `reservation_view`를 쓴다. `display_status`에 만료(`EXPIRED`)까지 들어 있다.
+```
+src
+├─ pages        신청자 화면
+├─ admin        관리자 화면
+├─ components   함께 쓰는 화면 요소
+├─ api          Supabase 호출
+└─ lib          날짜, 시간표 계산, 엑셀 읽기
+supabase
+├─ migrations   테이블, 함수, 권한
+└─ seed.sql     개발용 데이터
+docs
+├─ DEVELOPMENT.md  화면 규칙, DB, 개발 규칙
+└─ screens         화면 디자인
+```
 
-예약은 테이블을 직접 바꿀 수 없다. 아래 함수를 `supabase.rpc()`로 부른다. 오류 메시지는 한국어라 화면에 그대로 보여줘도 된다.
+</details>
 
-| 함수 | 누가 | 하는 일 |
-|---|---|---|
-| `get_timetable` | 누구나 | 특정 날짜의 수업과 예약 시간. 신청자 정보는 없다 |
-| `is_admin` | 누구나 | 지금 로그인한 사람이 관리자인지 |
-| `create_reservation` | 로그인 | 신청 |
-| `update_my_reservation` | 로그인 | 승인 전 내 신청 수정 |
-| `cancel_my_reservation` | 로그인 | 내 신청 취소 |
-| `approve_reservation` | 관리자 | 승인 |
-| `reject_reservation` | 관리자 | 승인 대기는 거절, 승인된 예약은 취소 |
-| `admin_create_reservation` | 관리자 | 직접 등록 |
-| `admin_create_weekly_reservation` | 관리자 | 매주 반복 등록 |
-| `cancel_repeat` | 관리자 | 반복 예약을 특정 날짜부터 모두 취소 |
-| `purge_personal_info` | 관리자 | 지난 예약의 개인정보 삭제 |
-| `apply_timetable` | 관리자 | 그 학기의 업로드한 수업을 파일과 같게 바꾼다. 하나라도 겹치면 모두 취소 |
+## 만든 사람
 
-강의실, 학기, 수업, 휴강과 보강은 관리자가 테이블에 직접 쓴다. RLS로 관리자만 가능하다.
-
-[`supabase/seed.sql`](supabase/seed.sql)은 개발용 데이터다. 2026-2학기 시간표(강의실 17곳, 일정 107개)이고, 강의실 정원과 대여 가능 여부, 일부 일정은 임의로 정했다. 방학에도 수업이 보이도록 종료일을 2027-02-28로 늘려 뒀다. 오픈 전에 실제 데이터로 바꾼다.
-
-## 시작하기
-
-개발용 Supabase 프로젝트는 1~3번과 5번이 끝나 있다. 이미 실행한 SQL을 다시 실행하지 않는다. `supabase/migrations`에 새로 추가된 파일만 한 번 실행한다.
-
-1. Supabase에서 새 프로젝트를 만든다. 정보바다 프로젝트를 쓰지 않는다.
-2. SQL Editor에서 `supabase/migrations`의 파일을 이름순으로, 그다음 `seed.sql`을 한 번씩 실행한다.
-3. 카카오 디벨로퍼스에서 앱을 만들고 비즈 앱으로 전환한 뒤, Supabase Auth에 카카오를 연결한다.
-4. 화면 프로젝트의 `.env`에 아래 값을 넣는다.
-
-   ```
-   VITE_SUPABASE_URL=
-   VITE_SUPABASE_PUBLISHABLE_KEY=
-   ```
-
-5. SQL Editor에서 관리자를 명단에 넣는다. 빼려면 명단에서 지운다.
-
-   ```sql
-   insert into public.admin_email (email, memo) values ('카카오계정 이메일', '이름');
-   ```
-
-## 개발 규칙
-
-- Supabase 호출은 `src/api`에만 둔다. 나중에 Spring API로 바꿀 때 이 폴더만 고친다.
-- 불러오는 중, 실패, 결과 없음 상태를 모두 보여준다.
-- 날짜와 시간은 한국 시간(Asia/Seoul) 기준이다.
-- `.env`는 커밋하지 않는다. Supabase의 secret(service_role) 키는 화면 코드에 절대 넣지 않는다.
-- 이름, 연락처를 콘솔에 출력하지 않는다.
-- DB를 바꿀 때는 `init.sql`을 고치지 말고 `supabase/migrations`에 새 파일을 추가한다.
-- 정해지지 않은 기능을 예상해서 만들지 않는다.
-
-### 브랜치
-
-| 브랜치 | 용도 |
-|---|---|
-| `main` | 배포 대상. 직접 푸시하지 않고 `dev`에서 PR로만 합친다 |
-| `dev` | 개발 기준이자 기본 브랜치. 작업 브랜치를 여기서 만들고 여기로 PR을 올린다 |
-
-흐름: 작업 브랜치 → `dev` → `main`
-
-## 만드는 순서
-
-1. 프로젝트 기본 틀, U1 강의실 현황, U2 강의실 시간표
-2. 카카오 로그인, U4 신청서, U5 내 신청
-3. `/admin` 접근 확인과 A6 권한 없음, U1-1, A0 달력, A0-1 하루 시간표, A1 신청 관리, A2 거절 사유
-4. A3 직접 등록, A5 일정 수정
-5. A4 시간표 업로드
+유기현 · [@gihyeon23](https://github.com/gihyeon23) · 인천대학교 정보통신공학과
