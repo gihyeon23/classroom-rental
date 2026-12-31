@@ -1,5 +1,5 @@
 import { toTime } from '../lib/date.js';
-import { CLOSE, OPEN, selectNear } from '../lib/schedule.js';
+import { CLOSE, OPEN, selectableRange, selectNear } from '../lib/schedule.js';
 import styles from './Timetable.module.css';
 
 const HOUR_PX = 36;
@@ -39,7 +39,7 @@ export default function Timetable({ day, selection, selectedRef, onSelect }) {
               type="button"
               className={styles.gap}
               style={place(g)}
-              aria-label={`빈 시간 ${label(g)} 선택`}
+              aria-label={`빈 시간 ${label(selectableRange(g))} 선택`}
               onClick={pick(g)}
             />
           ))}
