@@ -7,6 +7,7 @@ import { useLoad } from '../lib/useLoad.js';
 import { useNow } from '../lib/useNow.js';
 import { useRefresh } from '../lib/useRefresh.js';
 import DateNav from './DateNav.jsx';
+import common from './admin.module.css';
 import styles from './CalendarPage.module.css';
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -48,6 +49,9 @@ export default function CalendarPage() {
         </ul>
         <Link to="/admin/requests" className={styles.pendingButton}>
           승인 대기{data ? ` ${data[2].length}건` : ''}
+        </Link>
+        <Link to="/admin/day?new=1" className={common.primary}>
+          직접 등록
         </Link>
       </div>
       <h1 className={styles.srOnly}>강의실 예약 달력</h1>

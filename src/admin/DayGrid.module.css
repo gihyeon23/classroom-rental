@@ -83,3 +83,24 @@
   border: 1px dashed var(--amber);
   background: #fff;
 }
+
+.editing {
+  border: 2px solid var(--navy);
+  padding: 3px;
+}
+
+.free span {
+  display: grid;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--tint);
+  color: var(--navy);
+  font-size: 16px;
+  opacity: 0;
+  place-items: center;
+}
+
+.free:hover span,
+.free:focus-visible span {
+  opacity: 1;
+}
