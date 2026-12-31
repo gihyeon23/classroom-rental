@@ -21,7 +21,7 @@
 | 라우팅, 스타일, 아이콘 | react-router-dom 6, CSS Modules, lucide-react |
 | DB, 로그인, 권한 | Supabase (PostgreSQL, Auth, RLS) |
 | 로그인 | 카카오. Google은 나중에 추가 |
-| 배포 | Cloudflare |
+| 배포 | Vercel. 화면만 올리고 서버 함수는 쓰지 않는다. `vercel.json`이 `/admin` 같은 주소를 `index.html`로 보낸다 |
 
 별도의 백엔드 서버는 만들지 않는다. 나중에 정보바다(React, Spring Boot, PostgreSQL)와 합칠 수 있어서 화면 기술과 DB 이름 규칙을 맞췄다.
 
