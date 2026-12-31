@@ -138,4 +138,8 @@ from (values
 join public.classroom c on c.room_number = v.room
 join public.academic_term t on t.academic_year = 2026 and t.semester = 'SECOND';
 
+-- 대학원 수업은 종합강의시간표에 없어서 직접 넣은 수업(MANUAL)으로 둔다
+update public.class_schedule set source = 'UPLOAD'
+where course_name not in ('대학원 수업', '정보기술대학원 수업');
+
 commit;

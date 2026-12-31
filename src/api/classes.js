@@ -1,4 +1,4 @@
-import { addDays, shortDate } from '../lib/date.js';
+import { addDays, shortDate, toMinutes } from '../lib/date.js';
 import { supabase } from './supabase.js';
 import { getTimetable } from './timetable.js';
 
@@ -119,4 +119,55 @@ async function findClashes(scheduleId, targets) {
       ),
     )
     .map((t) => t.date);
+}
+
+const NEEDS_SQL =
+  '시간표 업로드에 필요한 DB 변경이 아직 없어요. supabase/migrations의 timetable_upload 파일을 먼저 실행해 주세요.';
+
+/** 그 학기의 기간과 수업. 아직 없는 학기면 null */
+export async function getTermClasses(year, semester) {
+  const { data, error } = await supabase
+    .from('academic_term')
+    .select(
+      'start_date, end_date, class_schedule(class_schedule_id, classroom_id, day_of_week, start_time, end_time, course_name, source)',
+    )
+    .eq('academic_year', year)
+    .eq('semester', semester)
+    .maybeSingle();
+  if (error?.code === '42703') throw new Error(NEEDS_SQL);
+  if (error) throw error;
+  return (
+    data && {
+      start: data.start_date,
+      end: data.end_date,
+      classes: data.class_schedule.map((c) => ({
+        id: c.class_schedule_id,
+        classroomId: c.classroom_id,
+        day: c.day_of_week,
+        start: toMinutes(c.start_time),
+        end: toMinutes(c.end_time),
+        title: c.course_name,
+        manual: c.source !== 'UPLOAD',
+      })),
+    }
+  );
+}
+
+/**
+ * 그 학기의 업로드한 수업을 classes와 같게 만든다. 직접 넣은 수업은 바뀌지 않는다.
+ * 하나라도 겹치면 아무것도 바뀌지 않는다
+ */
+export async function applyTimetable({ year, semester, start, end, classes }) {
+  const { data, error } = await supabase.rpc('apply_timetable', {
+    p_academic_year: year,
+    p_semester: semester,
+    p_start_date: start,
+    p_end_date: end,
+    p_classes: classes,
+  });
+  if (error?.code === 'PGRST202') {
+    throw new Error(NEEDS_SQL);
+  }
+  if (error) throw error;
+  return data[0];
 }
