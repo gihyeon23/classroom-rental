@@ -1,0 +1,111 @@
+.sheet {
+  position: fixed;
+  z-index: 20;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 12px 20px calc(24px + env(safe-area-inset-bottom));
+  border-radius: 16px 16px 0 0;
+  background: #fff;
+  box-shadow: 0 -2px 16px rgb(0 0 0 / 14%);
+  animation: rise 0.2s ease-out;
+  outline: none;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    animation: none;
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.head h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.close {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  margin-right: -13px;
+  place-items: center;
+}
+
+.group {
+  margin-top: 12px;
+}
+
+.label {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.label strong {
+  font-weight: 600;
+}
+
+.label span {
+  color: var(--muted);
+}
+
+.row {
+  display: flex;
+  overflow-x: auto;
+  gap: 8px;
+  margin: 0 -20px;
+  padding: 0 20px;
+  scrollbar-width: none;
+}
+
+.row::-webkit-scrollbar {
+  display: none;
+}
+
+.row button {
+  flex: none;
+  width: 68px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 15px;
+}
+
+.row button:focus-visible {
+  outline-offset: -4px;
+}
+
+.row button[aria-pressed='true'] {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: #fff;
+  font-weight: 600;
+}
+
+.row button[aria-pressed='true']:focus-visible {
+  outline-color: #fff;
+}
+
+.submit {
+  width: 100%;
+  height: 48px;
+  margin-top: 20px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+}

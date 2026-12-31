@@ -1,0 +1,33 @@
+/* 신청자 화면 공통 틀 */
+.page {
+  display: flex;
+  flex-direction: column;
+  max-width: 480px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+}
+
+.header {
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+}
+
+.title {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.main {
+  flex: 1;
+  padding: 20px 20px 24px;
+}
