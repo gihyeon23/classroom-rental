@@ -1,23 +1,17 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { applyTimetable, getTermClasses } from '../api/classes.js';
 import { getAllClassrooms } from '../api/classrooms.js';
 import { errorMessage } from '../api/supabase.js';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import Notice from '../components/Notice.jsx';
 import { toTime } from '../lib/date.js';
-import { dayName, parseTimetable, planTimetable, SKIP, toChanges } from '../lib/timetableFile.js';
+import { dayName, parseTimetable, planTimetable, toClasses } from '../lib/timetableFile.js';
 import common from './admin.module.css';
 import styles from './UploadPage.module.css';
 
 const SEMESTER = { FIRST: '1학기', SECOND: '2학기', SUMMER: '여름학기', WINTER: '겨울학기' };
-const STATUS = {
-  add: '추가',
-  replace: '교체',
-  same: '그대로',
-  merged: '합반',
-  skip: '제외',
-};
-const ORDER = ['problem', 'replace', 'add', 'merged', 'skip', 'same'];
+const STATUS = { add: '추가', same: '그대로', merged: '합반' };
+const ORDER = ['problem', 'add', 'merged', 'same'];
 
 async function readFile(file) {
   if (!/\.xlsx$/i.test(file.name)) {
@@ -32,9 +26,10 @@ async function readFile(file) {
     throw new Error('파일을 읽지 못했어요. 암호가 걸려 있거나 손상된 파일일 수 있어요.');
   }
   const parsed = parseTimetable(rows);
-  if (parsed.items.length === 0) throw new Error('파일에 제7호관 강의실 수업이 없어요.');
   const [rooms, term] = await Promise.all([getAllClassrooms(), getTermClasses(parsed.year, parsed.semester)]);
-  return { ...parsed, rooms, term };
+  const plan = planTimetable(parsed.items, { rooms, existing: term?.classes });
+  if (plan.rows.length === 0) throw new Error('파일에 등록된 7호관 강의실 수업이 없어요.');
+  return { ...parsed, rooms, term, plan };
 }
 
 export default function UploadPage() {
@@ -116,42 +111,32 @@ export default function UploadPage() {
 }
 
 function Preview({ source, onCancel, onApplied }) {
-  const { year, semester, items, rooms, term } = source;
-  const [choices, setChoices] = useState({});
+  const { year, semester, rooms, term, plan, emptyCount, unreadable } = source;
   const [period, setPeriod] = useState({ start: '', end: '' });
-  const plan = useMemo(
-    () => planTimetable(items, { rooms, choices, existing: term?.classes }),
-    [items, rooms, choices, term],
-  );
-  const [toggled, setToggled] = useState({});
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  const roomNumber = (id) => rooms.find((r) => r.id === id)?.roomNumber;
   const count = (status) => plan.rows.filter((r) => r.status === status).length;
   const problems = count('problem');
-  const sorted = [...plan.rows].sort(
-    (a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status) || a.day - b.day || a.start - b.start,
-  );
-  const isRemoved = (e) => toggled[e.id] ?? e.moved;
-  const { deleteIds, classes } = toChanges(plan, plan.absent.filter(isRemoved).map((e) => e.id));
-  const nothing = classes.length === 0 && deleteIds.length === 0;
+  const added = count('add');
+  const usedRooms = new Set(plan.rows.map((r) => r.classroomId)).size;
+  const rows = [...plan.rows].sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status) || byTime(a, b));
+  const nothing = added === 0 && plan.removed.length === 0;
   const badPeriod = !term && !(period.start && period.end && period.start < period.end);
 
   const apply = async () => {
     setBusy(true);
     setError('');
     try {
-      await applyTimetable({
+      const result = await applyTimetable({
         year,
         semester,
         start: term ? null : period.start,
         end: term ? null : period.end,
-        deleteIds,
-        classes,
+        classes: toClasses(plan),
       });
-      onApplied(`수업 ${classes.length}개를 넣고 ${deleteIds.length}개를 지웠어요.`);
+      onApplied(`수업 ${result.inserted}개를 넣고 ${result.deleted}개를 지웠어요. 이 학기 수업은 모두 ${result.total}개예요.`);
     } catch (e) {
       setError(errorMessage(e));
       setBusy(false);
@@ -165,9 +150,20 @@ function Preview({ source, onCancel, onApplied }) {
       </h2>
       <p className={styles.summary}>
         {problems > 0
-          ? `수업 ${plan.rows.length}개 중 ${problems}개를 확인해 주세요.`
-          : `수업 ${plan.rows.length}개: 추가 ${count('add')}, 교체 ${count('replace')}, 그대로 ${count('same')}.`}
-        {plan.unregistered.length > 0 && ` 등록되지 않은 강의실(${plan.unregistered.join(', ')}호) 수업은 뺐어요.`}
+          ? `수업 ${plan.rows.length}개 중 ${problems}개를 확인해 주세요. 겹치는 수업이 있으면 적용할 수 없어요.`
+          : `강의실 ${usedRooms}곳, 수업 ${plan.rows.length}개: 추가 ${added}, 그대로 ${count('same')}${count('merged') ? `, 합반 ${count('merged')}` : ''}`}
+      </p>
+      <p className={styles.summary}>시간표가 비어 있는 {emptyCount}줄은 건너뛰었어요.</p>
+      {unreadable.length > 0 && (
+        <p className={styles.warning}>
+          시간표를 읽지 못한 수업 {unreadable.length}개가 빠졌어요: {unreadable.slice(0, 5).join(', ')}
+          {unreadable.length > 5 && ' 등'}
+        </p>
+      )}
+      <p className={styles.summary}>
+        {plan.manual.length > 0
+          ? `직접 넣은 수업 ${plan.manual.length}개(대학원 수업 등)는 바꾸지 않아요.`
+          : '이 학기에는 직접 넣은 수업이 없어요. 대학원 수업은 이 파일에 없으니 따로 넣어야 해요.'}
       </p>
       {term ? (
         <p className={styles.summary}>
@@ -191,86 +187,25 @@ function Preview({ source, onCancel, onApplied }) {
         </div>
       )}
 
-      <table className={styles.table}>
-        <ClassHead last="확인" />
-        <tbody>
-          {sorted.map((r) => (
-            <tr key={r.key}>
-              <td>{r.title}</td>
-              <td>{dayName(r.day)}</td>
-              <td>
-                {toTime(r.start)}~{toTime(r.end)}
-              </td>
-              <td>
-                {r.status === 'problem' || r.key in choices ? (
-                  <select
-                    aria-label={`${r.title} 강의실`}
-                    value={r.classroomId || r.roomNumber === SKIP ? r.roomNumber : ''}
-                    className={r.status === 'problem' ? styles.wrong : ''}
-                    onChange={(e) => setChoices((c) => ({ ...c, [r.key]: e.target.value }))}
-                  >
-                    <option value="" disabled>
-                      {r.roomNumber ? `${r.roomNumber}호` : '비어 있음'}
-                    </option>
-                    {rooms.map((room) => (
-                      <option key={room.id} value={room.roomNumber}>
-                        {room.roomNumber}호
-                      </option>
-                    ))}
-                    <option value={SKIP}>이 수업 빼기</option>
-                  </select>
-                ) : (
-                  `${r.roomNumber}호`
-                )}
-              </td>
-              <td>
-                <span className={`${styles.label} ${styles[r.status]}`}>{STATUS[r.status] ?? r.reason}</span>
-                {r.replaces && (
-                  <span className={styles.note}>
-                    기존 {r.replaces.map((e) => `${e.title} ${toTime(e.start)}~${toTime(e.end)}`).join(', ')}
-                  </span>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <ClassTable
+        rows={rows.map((r) => ({
+          ...r,
+          result: <span className={`${styles.label} ${styles[r.status]}`}>{STATUS[r.status] ?? r.reason}</span>,
+        }))}
+      />
 
-      {plan.absent.length > 0 && (
+      {plan.removed.length > 0 && (
         <>
-          <h2 className={styles.absentTitle}>파일에 없는 기존 수업 {plan.absent.length}개</h2>
-          <p className={styles.summary}>
-            체크한 수업만 지워요. 대학원 수업처럼 파일에 나오지 않는 수업은 남겨 두세요. 지우면 그 시간을 바로 빌릴 수
-            있게 돼요.
-          </p>
-          <table className={styles.table}>
-            <ClassHead last="지우기" />
-            <tbody>
-              {[...plan.absent]
-                .sort((a, b) => b.moved - a.moved || a.day - b.day || a.start - b.start)
-                .map((e) => (
-                  <tr key={e.id}>
-                    <td>{e.title}</td>
-                    <td>{dayName(e.day)}</td>
-                    <td>
-                      {toTime(e.start)}~{toTime(e.end)}
-                    </td>
-                    <td>{roomNumber(e.classroomId)}호</td>
-                    <td>
-                      <label className={styles.check}>
-                        <input
-                          type="checkbox"
-                          checked={isRemoved(e)}
-                          aria-label={`${e.title} ${dayName(e.day)} ${toTime(e.start)} 지우기`}
-                          onChange={(event) => setToggled((t) => ({ ...t, [e.id]: event.target.checked }))}
-                        />
-                        {e.moved && <span className={styles.note}>파일에서는 다른 자리에 있어요</span>}
-                      </label>
-                    </td>
-                  </tr>
-                ))}
-            </tbody>
-          </table>
+          <h2 className={styles.removedTitle}>지워지는 수업 {plan.removed.length}개</h2>
+          <p className={styles.summary}>전에 업로드했지만 이번 파일에는 없는 수업이에요. 휴강과 보강 기록도 함께 사라져요.</p>
+          <ClassTable
+                rows={[...plan.removed].sort(byTime).map((e) => ({
+              ...e,
+              key: e.id,
+              roomNumber: rooms.find((r) => r.id === e.classroomId)?.roomNumber,
+              result: <span className={styles.label}>삭제</span>,
+            }))}
+          />
         </>
       )}
 
@@ -301,24 +236,40 @@ function Preview({ source, onCancel, onApplied }) {
           onConfirm={apply}
           onClose={() => setConfirming(false)}
         >
-          수업 {classes.length}개를 넣고 {deleteIds.length}개를 지워요.
-          {deleteIds.length > 0 && ' 지운 수업의 휴강과 보강 기록도 함께 사라져요.'}
+          업로드한 수업 {added}개를 넣고 {plan.removed.length}개를 지워요. 직접 넣은 수업은 바뀌지 않아요.
         </ConfirmDialog>
       )}
     </section>
   );
 }
 
-function ClassHead({ last }) {
+const byTime = (a, b) => a.day - b.day || a.start - b.start;
+
+function ClassTable({ rows }) {
   return (
-    <thead>
-      <tr>
-        <th scope="col">과목</th>
-        <th scope="col">요일</th>
-        <th scope="col">시간</th>
-        <th scope="col">강의실</th>
-        <th scope="col">{last}</th>
-      </tr>
-    </thead>
+    <table className={styles.table}>
+      <thead>
+        <tr>
+          <th scope="col">과목</th>
+          <th scope="col">요일</th>
+          <th scope="col">시간</th>
+          <th scope="col">강의실</th>
+          <th scope="col">확인</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr key={r.key}>
+            <td>{r.title}</td>
+            <td>{dayName(r.day)}</td>
+            <td>
+              {toTime(r.start)}~{toTime(r.end)}
+            </td>
+            <td>{r.roomNumber}호</td>
+            <td>{r.result}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
