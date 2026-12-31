@@ -1,0 +1,178 @@
+.head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.legend {
+  display: flex;
+  gap: 14px;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend li::before {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  content: '';
+}
+
+.approvedKey::before {
+  background: var(--booked);
+}
+
+.pendingKey::before {
+  border: 1px dashed var(--amber);
+}
+
+.pendingButton {
+  display: grid;
+  height: 44px;
+  padding: 0 15px;
+  border: 1px solid var(--amber);
+  border-radius: 6px;
+  font-weight: 600;
+  place-items: center;
+}
+
+.srOnly {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  margin: 12px 0 4px;
+}
+
+.weekdays span {
+  display: grid;
+  height: 28px;
+  border-radius: 6px 6px 0 0;
+  background: var(--class);
+  font-size: 13px;
+  font-weight: 600;
+  place-items: center;
+}
+
+.weekdays span:first-child {
+  background: var(--amber);
+}
+
+.weekdays span:last-child {
+  background: var(--free-text);
+  color: #fff;
+}
+
+.grid {
+  display: grid;
+  flex: 1;
+  grid-auto-rows: minmax(130px, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+
+.day {
+  position: relative;
+  padding: 5px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+/* 날짜 칸 전체를 누를 수 있다 */
+.open {
+  position: absolute;
+  inset: 0;
+}
+
+.open:hover {
+  background: rgb(43 36 102 / 4%);
+}
+
+.isToday {
+  background: var(--tint);
+}
+
+.number {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 20px;
+  margin-bottom: 2px;
+  font-size: 13px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.number em {
+  color: var(--muted);
+  font-style: normal;
+  font-weight: 400;
+}
+
+.isToday .number span {
+  padding: 0 8px;
+  border-radius: 10px;
+  background: var(--navy);
+  color: #fff;
+}
+
+.sunday {
+  color: var(--error);
+}
+
+.saturday {
+  color: var(--free-text);
+}
+
+.outside {
+  color: #8a8a8a;
+}
+
+.item {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  height: 19px;
+  margin-top: 2px;
+  padding: 0 5px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.APPROVED {
+  background: var(--booked);
+  color: var(--navy);
+}
+
+.PENDING {
+  border: 1px dashed var(--amber);
+  background: #fff;
+}
+
+.more {
+  margin-top: 2px;
+  padding: 0 6px;
+  color: var(--muted);
+  font-size: 12px;
+  pointer-events: none;
+}

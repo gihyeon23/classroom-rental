@@ -19,6 +19,7 @@ export default function LoginPage() {
   const next = safeNext(params.get('next'));
   const [path, search] = next.split('?');
   const nextParams = new URLSearchParams(search);
+  const forAdmin = path.startsWith('/admin');
   const booking = path === '/request' ? readBooking(nextParams) : null;
 
   const roomId = booking?.room;
@@ -36,7 +37,7 @@ export default function LoginPage() {
     setError('');
     try {
       rememberNext(next);
-      await signInWithKakao();
+      await signInWithKakao({ chooseAccount: forAdmin });
     } catch {
       setMoving(false);
       setError('로그인하지 못했어요. 다시 시도해 주세요.');
@@ -53,7 +54,9 @@ export default function LoginPage() {
       <main className={page.main}>
         {booking && <BookingSummary roomNumber={room.data?.roomNumber} booking={booking} />}
         <h2 className={styles.title}>{booking ? '신청하려면 로그인해 주세요' : '로그인해 주세요'}</h2>
-        <p className={styles.text}>내 신청을 확인하고 수정하거나 취소할 수 있어요.</p>
+        <p className={styles.text}>
+          {forAdmin ? '관리자로 등록된 카카오 계정으로 로그인하세요.' : '내 신청을 확인하고 수정하거나 취소할 수 있어요.'}
+        </p>
         {error && (
           <p className={styles.error} role="alert">
             {error}
@@ -68,15 +71,19 @@ export default function LoginPage() {
           </svg>
           {moving ? '카카오로 이동 중' : '카카오로 계속하기'}
         </button>
-        <h3 className={styles.stepTitle}>신청 순서</h3>
-        <ol className={styles.steps}>
-          {STEPS.map((step, i) => (
-            <li key={step}>
-              <span aria-hidden="true">{i + 1}</span>
-              {step}
-            </li>
-          ))}
-        </ol>
+        {!forAdmin && (
+          <>
+            <h3 className={styles.stepTitle}>신청 순서</h3>
+            <ol className={styles.steps}>
+              {STEPS.map((step, i) => (
+                <li key={step}>
+                  <span aria-hidden="true">{i + 1}</span>
+                  {step}
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
       </main>
     </div>
   );

@@ -1,3 +1,20 @@
+.links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 6px;
+  background: var(--booked);
+  color: var(--navy);
+  font-weight: 600;
+}
+
 .mine {
   display: flex;
   align-items: center;

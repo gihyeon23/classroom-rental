@@ -36,6 +36,14 @@ export function formatDate(date) {
   return `${month}월 ${day}일 ${weekday}요일`;
 }
 
+/** 3월 10일 (수) */
+export function shortDate(date) {
+  const { month, day, weekday } = dateParts(date);
+  return `${month}월 ${day}일 (${weekday})`;
+}
+
+export const isDate = (text) => /^\d{4}-\d{2}-\d{2}$/.test(text ?? '') && !Number.isNaN(Date.parse(text));
+
 const isWeekend = (date) => [0, 6].includes(toUtc(date).getUTCDay());
 
 /** 주말을 건너뛴 다음(step 1) 또는 이전(step -1) 평일 */
@@ -52,8 +60,7 @@ export function isBookable(date, today) {
 
 /** 주소의 날짜가 잘못됐거나 신청할 수 없으면 가장 가까운 평일로 바꾼다 */
 export function resolveDate(param, today) {
-  const valid = /^\d{4}-\d{2}-\d{2}$/.test(param ?? '') && !Number.isNaN(toUtc(param).getTime());
-  if (valid && isBookable(param, today)) return param;
+  if (isDate(param) && isBookable(param, today)) return param;
   return isWeekend(today) ? nextWeekday(today, 1) : today;
 }
 
@@ -61,6 +68,23 @@ export function resolveDate(param, today) {
 export function weekOf(date) {
   const monday = addDays(date, 1 - (toUtc(date).getUTCDay() || 7));
   return [0, 1, 2, 3, 4].map((n) => addDays(monday, n));
+}
+
+/** 'YYYY-MM' 달력에 보이는 주. 일요일부터 시작한다 */
+export function monthWeeks(month) {
+  const first = `${month}-01`;
+  const last = addDays(`${addMonths(month, 1)}-01`, -1);
+  const weeks = [];
+  for (let d = addDays(first, -toUtc(first).getUTCDay()); d <= last; d = addDays(d, 7)) {
+    weeks.push([0, 1, 2, 3, 4, 5, 6].map((n) => addDays(d, n)));
+  }
+  return weeks;
+}
+
+export function addMonths(month, count) {
+  const d = toUtc(`${month}-01`);
+  d.setUTCMonth(d.getUTCMonth() + count);
+  return d.toISOString().slice(0, 7);
 }
 
 export function toMinutes(time) {

@@ -1,9 +1,9 @@
 import { supabase } from './supabase.js';
 
-const COLUMNS =
+export const COLUMNS =
   'reservation_id, classroom_id, room_number, applicant_name, affiliation, phone, headcount, purpose, use_date, start_time, end_time, display_status, status_reason';
 
-const toReservation = (row) => ({
+export const toReservation = (row) => ({
   id: row.reservation_id,
   classroomId: row.classroom_id,
   roomNumber: row.room_number,
@@ -19,7 +19,7 @@ const toReservation = (row) => ({
   reason: row.status_reason,
 });
 
-async function call(name, args) {
+export async function call(name, args) {
   const { data, error } = await supabase.rpc(name, args);
   if (error) throw error;
   return data;

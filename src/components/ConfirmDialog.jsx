@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import styles from './ConfirmDialog.module.css';
 
-export default function ConfirmDialog({ title, text, confirmLabel, busy, error, onConfirm, onClose }) {
+export default function ConfirmDialog({ title, children, confirmLabel, cancelLabel = '돌아가기', wide = false, busy, error, onConfirm, onClose }) {
   const ref = useRef(null);
   useEffect(() => {
     const dialog = ref.current;
@@ -12,7 +12,7 @@ export default function ConfirmDialog({ title, text, confirmLabel, busy, error, 
   return (
     <dialog
       ref={ref}
-      className={styles.dialog}
+      className={`${styles.dialog} ${wide ? styles.wide : ''}`}
       aria-labelledby="confirm-title"
       onCancel={(event) => {
         event.preventDefault();
@@ -20,7 +20,7 @@ export default function ConfirmDialog({ title, text, confirmLabel, busy, error, 
       }}
     >
       <h2 id="confirm-title">{title}</h2>
-      <p className={styles.text}>{text}</p>
+      <div className={styles.text}>{children}</div>
       {error && (
         <p className={styles.error} role="alert">
           {error}
@@ -28,7 +28,7 @@ export default function ConfirmDialog({ title, text, confirmLabel, busy, error, 
       )}
       <div className={styles.buttons}>
         <button type="button" onClick={onClose} disabled={busy}>
-          돌아가기
+          {cancelLabel}
         </button>
         <button type="button" className={styles.confirm} onClick={onConfirm} disabled={busy}>
           {busy ? '처리 중' : confirmLabel}

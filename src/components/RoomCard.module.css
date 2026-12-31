@@ -53,53 +53,5 @@
 }
 
 .bar {
-  position: relative;
-  overflow: hidden;
-  height: 12px;
   margin-top: 11px;
-  border-radius: 2px;
-  background: var(--free-bar);
-}
-
-.event {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-}
-
-.CLASS {
-  background: var(--class-bar);
-}
-
-.APPROVED {
-  border: 1px solid var(--navy);
-  background: var(--booked);
-}
-
-.PENDING {
-  border: 1px dashed var(--amber);
-  background: #fff;
-}
-
-.axis {
-  position: relative;
-  height: 18px;
-  margin-top: 9px;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 18px;
-}
-
-.axis span {
-  white-space: nowrap;
-  position: absolute;
-  transform: translateX(-50%);
-}
-
-.axis span:first-child {
-  transform: none;
-}
-
-.axis span:last-child {
-  transform: translateX(-100%);
 }

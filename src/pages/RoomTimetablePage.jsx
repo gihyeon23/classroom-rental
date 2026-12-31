@@ -3,6 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { getClassroom } from '../api/classrooms.js';
 import { getMyReservation } from '../api/reservations.js';
 import { getTimetable } from '../api/timetable.js';
+import Legend from '../components/Legend.jsx';
 import { Empty, LoadError, Loading } from '../components/LoadState.jsx';
 import ModeBanner from '../components/ModeBanner.jsx';
 import PageHeader from '../components/PageHeader.jsx';
@@ -103,11 +104,9 @@ export default function RoomTimetablePage() {
           <Empty>빌릴 수 없는 강의실이에요.</Empty>
         ) : (
           <>
-            <ul className={styles.legend}>
-              <li className={styles.class}>수업</li>
-              <li className={styles.booked}>예약</li>
-              <li className={styles.pending}>승인 대기</li>
-            </ul>
+            <div className={styles.legend}>
+              <Legend items={['class', 'booked', 'pending']} />
+            </div>
             <p className={styles.guide}>
               {day.gaps.some((g) => g.starts.length > 0) ? '빈 시간을 눌러 선택하세요' : '고를 수 있는 빈 시간이 없어요'}
             </p>

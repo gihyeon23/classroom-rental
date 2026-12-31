@@ -20,6 +20,13 @@ export async function getRentableClassrooms() {
   return data.map(toClassroom);
 }
 
+/** 관리자용. 빌릴 수 없는 강의실도 포함한다 */
+export async function getAllClassrooms() {
+  const { data, error } = await supabase.from('classroom').select(COLUMNS).order('room_number');
+  if (error) throw error;
+  return data.map(toClassroom);
+}
+
 /** 없는 강의실이면 null */
 export async function getClassroom(id) {
   if (!/^\d{1,15}$/.test(id)) return null;

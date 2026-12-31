@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { Loading } from './components/LoadState.jsx';
 import { AuthProvider, loginPath, RequireLogin, takeNext, useAuth } from './lib/auth.jsx';
@@ -7,6 +7,9 @@ import MyRequestsPage from './pages/MyRequestsPage.jsx';
 import RequestPage from './pages/RequestPage.jsx';
 import RoomStatusPage from './pages/RoomStatusPage.jsx';
 import RoomTimetablePage from './pages/RoomTimetablePage.jsx';
+
+// 관리자 화면은 신청자가 내려받지 않게 따로 나눈다
+const AdminApp = lazy(() => import('./admin/AdminApp.jsx'));
 
 // 카카오에서 막 돌아온 주소인지. Supabase가 주소를 정리하기 전에 읽어 둔다
 const landing = new URLSearchParams(window.location.search);
@@ -41,6 +44,10 @@ function Pages() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/request" element={<RequireLogin><RequestPage /></RequireLogin>} />
       <Route path="/my" element={<RequireLogin><MyRequestsPage /></RequireLogin>} />
+      <Route
+        path="/admin/*"
+        element={<RequireLogin><Suspense fallback={<Loading />}><AdminApp /></Suspense></RequireLogin>}
+      />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
