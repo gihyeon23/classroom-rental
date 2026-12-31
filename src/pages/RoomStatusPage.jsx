@@ -7,6 +7,7 @@ import DateMark from '../components/DateMark.jsx';
 import { Empty, LoadError, Loading } from '../components/LoadState.jsx';
 import ModeBanner from '../components/ModeBanner.jsx';
 import RoomCard from '../components/RoomCard.jsx';
+import { useAdmin } from '../lib/auth.jsx';
 import { modeOf } from '../lib/booking.js';
 import { dateParts, formatDate, isBookable, nextWeekday, resolveDate } from '../lib/date.js';
 import { buildDay } from '../lib/schedule.js';
@@ -20,6 +21,7 @@ export default function RoomStatusPage() {
   const [params, setParams] = useSearchParams();
   const date = resolveDate(params.get('date'), now.date);
   const mode = modeOf(params);
+  const admin = useAdmin().data;
 
   const load = useCallback(() => Promise.all([getRentableClassrooms(), getTimetable(date)]), [date]);
   const { status, data, retry } = useLoad(load);
@@ -36,9 +38,16 @@ export default function RoomStatusPage() {
     <div className={page.page}>
       <header className={page.header}>
         <h1 className={page.title}>강의실 대여</h1>
-        <Link to="/my" className={styles.mine}>
-          내 신청
-        </Link>
+        <nav className={styles.links}>
+          {admin && (
+            <Link to="/admin" className={styles.admin}>
+              관리자 화면
+            </Link>
+          )}
+          <Link to="/my" className={styles.mine}>
+            내 신청
+          </Link>
+        </nav>
       </header>
       <ModeBanner mode={mode} />
       <main className={page.main}>

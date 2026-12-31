@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { addDays, resolveDate, seoulNow, weekOf } from './date.js';
+import { addDays, addMonths, monthWeeks, resolveDate, seoulNow, weekOf } from './date.js';
 import { buildDay, changeStart, endOptions, findGap, roomStatus, selectNear } from './schedule.js';
 
 const DAY = '2027-03-10';
@@ -76,4 +76,13 @@ test('날짜', () => {
   assert.equal(resolveDate('2027-13-99', DAY), DAY);
   assert.equal(resolveDate(addDays(DAY, 31), DAY), DAY);
   assert.deepEqual(weekOf('2027-01-01'), ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01']);
+});
+
+test('달력의 주', () => {
+  const weeks = monthWeeks('2027-03');
+  assert.equal(weeks.length, 5);
+  assert.equal(weeks[0][0], '2027-02-28');
+  assert.equal(weeks[4][6], '2027-04-03');
+  assert.equal(monthWeeks('2027-01').length, 6);
+  assert.equal(addMonths('2026-12', 1), '2027-01');
 });

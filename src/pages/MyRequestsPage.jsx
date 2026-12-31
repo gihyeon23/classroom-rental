@@ -9,16 +9,11 @@ import PageHeader from '../components/PageHeader.jsx';
 import StatusLabel from '../components/StatusLabel.jsx';
 import { useAuth } from '../lib/auth.jsx';
 import { requestPath } from '../lib/booking.js';
-import { dateParts, toMinutes } from '../lib/date.js';
+import { shortDate, toMinutes } from '../lib/date.js';
 import { useLoad } from '../lib/useLoad.js';
 import { useNow } from '../lib/useNow.js';
 import page from './page.module.css';
 import styles from './MyRequestsPage.module.css';
-
-const shortDate = (date) => {
-  const { month, day, weekday } = dateParts(date);
-  return `${month}월 ${day}일 (${weekday})`;
-};
 
 export default function MyRequestsPage() {
   const { user } = useAuth();
@@ -142,12 +137,13 @@ function CancelDialog({ reservation: r, onClose, onDone }) {
   return (
     <ConfirmDialog
       title={r.status === 'APPROVED' ? '예약을 취소할까요?' : '신청을 취소할까요?'}
-      text={`${r.roomNumber}호 ${shortDate(r.date)} ${r.start}~${r.end}`}
       confirmLabel="취소하기"
       busy={busy}
       error={error}
       onConfirm={confirm}
       onClose={onClose}
-    />
+    >
+      {r.roomNumber}호 {shortDate(r.date)} {r.start}~{r.end}
+    </ConfirmDialog>
   );
 }

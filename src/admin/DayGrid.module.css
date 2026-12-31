@@ -1,0 +1,85 @@
+.grid {
+  --hour: calc(100% / 13);
+}
+
+.hours {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  display: grid;
+  grid-template-columns: repeat(13, 1fr);
+  height: 28px;
+  margin-left: 56px;
+  border-bottom: 2px solid #fff;
+  border-radius: 4px 4px 0 0;
+  background: var(--class);
+  font-size: 13px;
+  line-height: 26px;
+}
+
+.hours span {
+  padding-left: 3px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: center;
+  border-top: 1px solid var(--line-soft);
+}
+
+.row:last-child {
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.row h3 {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.lane {
+  position: relative;
+  height: 91px;
+  border-right: 1px solid var(--line-soft);
+  background: repeating-linear-gradient(to right, var(--line-soft) 0 1px, transparent 1px var(--hour));
+}
+
+.slot {
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  padding: 0 1px 0 2px;
+}
+
+.block {
+  overflow: hidden;
+  height: 100%;
+  padding: 4px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.block span {
+  display: block;
+  font-weight: 400;
+}
+
+.CLASS {
+  background: var(--class);
+}
+
+.APPROVED {
+  border-color: var(--navy);
+  background: var(--booked);
+  color: var(--navy);
+}
+
+.PENDING {
+  border: 1px dashed var(--amber);
+  background: #fff;
+}

@@ -1,3 +1,5 @@
+import { isDate } from './date.js';
+
 // 주소로 주고받는 신청 정보: room, date, start, end
 // edit(수정할 신청)과 from(거절돼서 다시 신청할 신청)은 시간을 다시 고르는 동안에도 이어진다
 
@@ -23,8 +25,7 @@ export function readBooking(params) {
   const time = /^([01]\d|2[0-3]):[0-5]\d$/;
   const ok =
     /^\d+$/.test(room) &&
-    /^\d{4}-\d{2}-\d{2}$/.test(date) &&
-    !Number.isNaN(Date.parse(date)) &&
+    isDate(date) &&
     time.test(start) &&
     time.test(end) &&
     start < end;

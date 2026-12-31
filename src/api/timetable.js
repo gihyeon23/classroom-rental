@@ -9,5 +9,8 @@ export async function getTimetable(date) {
     kind: row.kind,
     start: row.start_time.slice(0, 5),
     end: row.end_time.slice(0, 5),
+    title: row.title,
+    scheduleId: row.class_schedule_id,
+    exceptionId: row.class_exception_id,
   }));
 }

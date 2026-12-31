@@ -1,7 +1,9 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
+import { isAdmin } from '../api/admin.js';
 import { onUserChange } from '../api/auth.js';
 import { Loading } from '../components/LoadState.jsx';
+import { useLoad } from './useLoad.js';
 
 const AuthContext = createContext(null);
 
@@ -21,6 +23,13 @@ export function AuthProvider({ children }) {
 }
 
 export const useAuth = () => useContext(AuthContext);
+
+/** 관리자인지. 확인하지 못하면 data가 비어 있다 */
+export function useAdmin() {
+  const userId = useAuth().user?.id;
+  const load = useCallback(async () => (userId ? isAdmin() : false), [userId]);
+  return useLoad(load);
+}
 
 export function RequireLogin({ children }) {
   const { user, checking } = useAuth();

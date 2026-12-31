@@ -1,0 +1,64 @@
+/* 관리자 화면 공통 */
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.dateNav {
+  display: flex;
+  align-items: center;
+}
+
+.dateTitle {
+  margin-left: 16px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.dateSub {
+  margin-left: 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.arrows {
+  display: flex;
+  margin: 0 8px;
+}
+
+.arrows button {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+}
+
+.today {
+  height: 36px;
+  padding: 0 11px;
+  border: 1px solid #8a8a8a;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.panel {
+  align-self: start;
+  padding: 20px 19px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.panel h2 {
+  font-size: 18px;
+  font-weight: 600;
+}

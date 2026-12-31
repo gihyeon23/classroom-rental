@@ -8,11 +8,14 @@ export function onUserChange(callback) {
   return () => data.subscription.unsubscribe();
 }
 
-/** 카카오 로그인 페이지로 이동한다. 끝나면 사이트 첫 주소로 돌아온다 */
-export async function signInWithKakao() {
+/**
+ * 카카오 로그인 페이지로 이동한다. 끝나면 사이트 첫 주소로 돌아온다.
+ * chooseAccount: 여럿이 쓰는 PC에서 앞사람 계정으로 바로 로그인되지 않게 계정을 고르게 한다
+ */
+export async function signInWithKakao({ chooseAccount = false } = {}) {
   const { error } = await supabase.auth.signInWithOAuth({
     provider: 'kakao',
-    options: { redirectTo: window.location.origin },
+    options: { redirectTo: window.location.origin, queryParams: chooseAccount ? { prompt: 'select_account' } : undefined },
   });
   if (error) throw error;
 }
