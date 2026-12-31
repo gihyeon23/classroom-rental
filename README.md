@@ -143,6 +143,7 @@
 | `admin_create_weekly_reservation` | 관리자 | 매주 반복 등록 |
 | `cancel_repeat` | 관리자 | 반복 예약을 특정 날짜부터 모두 취소 |
 | `purge_personal_info` | 관리자 | 지난 예약의 개인정보 삭제 |
+| `apply_timetable` | 관리자 | 업로드한 시간표를 한 번에 적용. 하나라도 겹치면 모두 취소 |
 
 강의실, 학기, 수업, 휴강과 보강은 관리자가 테이블에 직접 쓴다. RLS로 관리자만 가능하다.
 

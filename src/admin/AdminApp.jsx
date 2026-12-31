@@ -6,6 +6,7 @@ import { loginPath, useAdmin, useAuth } from '../lib/auth.jsx';
 import CalendarPage from './CalendarPage.jsx';
 import DayPage from './DayPage.jsx';
 import RequestsPage from './RequestsPage.jsx';
+import UploadPage from './UploadPage.jsx';
 import styles from './AdminApp.module.css';
 
 export default function AdminApp() {
@@ -19,6 +20,7 @@ export default function AdminApp() {
         <Route index element={<CalendarPage />} />
         <Route path="requests" element={<RequestsPage />} />
         <Route path="day" element={<DayPage />} />
+        <Route path="upload" element={<UploadPage />} />
         <Route path="*" element={<Navigate to="/admin" replace />} />
       </Route>
     </Routes>
@@ -52,6 +54,7 @@ function Layout() {
           </NavLink>
           <NavLink to="/admin/requests">신청 관리</NavLink>
           <NavLink to="/admin/day">시간표</NavLink>
+          <NavLink to="/admin/upload">시간표 업로드</NavLink>
         </nav>
         <div className={styles.bottom}>
           <Link to="/">사용자 화면 보기</Link>
