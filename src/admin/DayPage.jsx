@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { getActiveReservations } from '../api/admin.js';
@@ -6,13 +6,16 @@ import { getAllClassrooms } from '../api/classrooms.js';
 import { getTimetable } from '../api/timetable.js';
 import Legend from '../components/Legend.jsx';
 import { Empty, LoadError, Loading } from '../components/LoadState.jsx';
+import Notice from '../components/Notice.jsx';
 import StatusLabel from '../components/StatusLabel.jsx';
 import { addDays, dateParts, formatDate, isDate } from '../lib/date.js';
 import { useLoad } from '../lib/useLoad.js';
 import { useNow } from '../lib/useNow.js';
 import { useRefresh } from '../lib/useRefresh.js';
+import ClassPanel from './ClassPanel.jsx';
 import DateNav from './DateNav.jsx';
 import DayGrid from './DayGrid.jsx';
+import ManualPanel from './ManualPanel.jsx';
 import common from './admin.module.css';
 import styles from './DayPage.module.css';
 
@@ -21,18 +24,45 @@ export default function DayPage() {
   const [params, setParams] = useSearchParams();
   const date = isDate(params.get('date')) ? params.get('date') : now.date;
   const load = useCallback(async () => {
-    const [rooms, timetable, reservations] = await Promise.all([
-      getAllClassrooms(),
+    const [timetable, reservations] = await Promise.all([
       getTimetable(date),
       getActiveReservations(date, date),
     ]);
-    return { rooms, classes: timetable.filter((e) => e.kind === 'CLASS'), reservations };
+    return { timetable, classes: timetable.filter((e) => e.kind === 'CLASS'), reservations };
   }, [date]);
-  const { status, data, retry } = useLoad(load);
+  const dayLoad = useLoad(load);
+  // 날짜를 바꿔도 적던 내용이 사라지지 않게 강의실은 따로 불러온다
+  const roomList = useLoad(getAllClassrooms);
+  const rooms = roomList.data;
+  const { data } = dayLoad;
+  const status = [dayLoad.status, roomList.status].find((s) => s !== 'ready') ?? 'ready';
+  const retry = useCallback(() => {
+    dayLoad.retry();
+    if (!rooms) roomList.retry();
+  }, [dayLoad.retry, roomList.retry, rooms]);
   useRefresh(retry);
 
   const { month, day } = dateParts(date);
   const go = (target) => setParams({ date: target }, { replace: true });
+
+  // 오른쪽 칸: null(이 날의 예약), { slot }(직접 등록), { item, date }(일정 수정)
+  const [panel, setPanel] = useState(params.has('new') ? { key: 0 } : null);
+  const openManual = (slot) => setPanel({ key: Date.now(), slot });
+  // 새로 불러오면 보강 번호가 바뀔 수 있어서 같은 자리의 수업을 다시 찾는다
+  const editing =
+    panel?.item && panel.date === date
+      ? data?.classes.find((c) => c.classroomId === panel.item.classroomId && c.start === panel.item.start)
+      : null;
+  const manual = panel && !panel.item;
+
+  const [notice, setNotice] = useState('');
+  const closeNotice = useCallback(() => setNotice(''), []);
+  const close = () => setPanel(null);
+  const done = (message, finished) => {
+    setNotice(message);
+    if (finished) close();
+    retry();
+  };
 
   return (
     <>
@@ -43,6 +73,9 @@ export default function DayPage() {
           </Link>
           {month}월 달력
         </h1>
+        <button type="button" className={common.primary} onClick={() => openManual()}>
+          직접 등록
+        </button>
       </div>
       <div className={styles.columns}>
         <section className={styles.schedule}>
@@ -59,13 +92,46 @@ export default function DayPage() {
           </div>
           {status === 'loading' && <Loading />}
           {status === 'error' && <LoadError onRetry={retry} />}
-          {status === 'ready' && data.rooms.length === 0 && <Empty>등록된 강의실이 없어요.</Empty>}
-          {status === 'ready' && data.rooms.length > 0 && <DayGrid {...data} />}
+          {status === 'ready' && rooms.length === 0 && <Empty>등록된 강의실이 없어요.</Empty>}
+          {status === 'ready' && rooms.length > 0 && (
+            <DayGrid
+              {...data}
+              rooms={rooms}
+              date={date}
+              now={now}
+              editing={editing}
+              onSlot={openManual}
+              onClass={(item) => setPanel({ item, date })}
+            />
+          )}
         </section>
         <aside className={common.panel}>
-          <DayReservations reservations={data?.reservations} />
+          {manual && rooms?.length > 0 ? (
+            <ManualPanel
+              key={panel.key}
+              rooms={rooms}
+              date={date}
+              initial={panel.slot}
+              onDateChange={go}
+              onDone={done}
+              onClose={close}
+            />
+          ) : editing && rooms ? (
+            <ClassPanel
+              key={`${date}/${editing.classroomId}/${editing.start}`}
+              rooms={rooms}
+              item={editing}
+              date={date}
+              onDone={done}
+              onFailed={retry}
+              onClose={close}
+            />
+          ) : (
+            <DayReservations reservations={data?.reservations} />
+          )}
         </aside>
       </div>
+      <Notice message={notice} onClose={closeNotice} />
     </>
   );
 }
@@ -103,6 +169,7 @@ function DayReservations({ reservations }) {
           );
         })}
       </ul>
+      <p className={styles.tip}>빈 칸의 +를 누르면 바로 등록해요. 수업을 누르면 휴강이나 변경을 할 수 있어요.</p>
     </>
   );
 }

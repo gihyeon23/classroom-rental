@@ -45,3 +45,23 @@ export async function getTerms(from, to) {
   if (error) throw error;
   return data.map((row) => ({ start: row.start_date, end: row.end_date }));
 }
+
+/** 바로 승인 상태로 등록한다. until이 있으면 그날까지 매주 반복하고, 날짜마다 결과를 돌려준다 */
+export async function createByAdmin(r, until) {
+  const args = {
+    p_classroom_id: r.classroomId,
+    p_start_time: r.start,
+    p_end_time: r.end,
+    p_name: r.name,
+    p_affiliation: r.affiliation,
+    p_phone: r.phone || null,
+    p_headcount: r.headcount,
+    p_purpose: r.purpose,
+  };
+  if (!until) {
+    await call('admin_create_reservation', { ...args, p_use_date: r.date });
+    return [{ date: r.date, created: true }];
+  }
+  const rows = await call('admin_create_weekly_reservation', { ...args, p_first_date: r.date, p_last_date: until });
+  return rows.map((row) => ({ date: row.use_date, created: row.created, message: row.message }));
+}
