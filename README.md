@@ -42,7 +42,7 @@
 | 강의실 현황 | 시간 선택 | 신청서 | 내 신청 |
 |:---:|:---:|:---:|:---:|
 | <img src="docs/screens/u1-room-status.png" width="200" alt="강의실별 사용 상태와 하루 일정 막대"> | <img src="docs/screens/u2-1-time-select.png" width="200" alt="30분 단위로 시작과 종료를 고르는 창"> | <img src="docs/screens/u4-request-form.png" width="200" alt="이름, 소속, 연락처, 용도를 적는 신청서"> | <img src="docs/screens/u5-my-requests.png" width="200" alt="승인 대기, 승인, 거절된 신청 목록"> |
-| 지금 비어 있는 곳을 바로 확인 | 다음 일정 전까지만 선택 | 이름과 연락처는 다음부터 자동 입력 | 결과와 거절 사유 확인 |
+| 빈 강의실 확인 | 다음 일정 전까지 선택 | 다음부터 자동 입력 | 결과와 사유 확인 |
 
 ### 관리자 (데스크톱)
 
