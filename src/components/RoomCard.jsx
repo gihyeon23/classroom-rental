@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { timetablePath } from '../lib/booking.js';
 import { toTime } from '../lib/date.js';
 import { CLOSE, KIND_LABEL, OPEN, roomStatus } from '../lib/schedule.js';
 import styles from './RoomCard.module.css';
@@ -6,12 +7,12 @@ import styles from './RoomCard.module.css';
 const HOURS = [9, 12, 15, 18, 22];
 const percent = (minutes) => `${((minutes - OPEN) / (CLOSE - OPEN)) * 100}%`;
 
-export default function RoomCard({ room, day, date, now }) {
+export default function RoomCard({ room, day, date, now, mode }) {
   const status = roomStatus(day, date, now);
   const summary = day.events.map((e) => `${KIND_LABEL[e.kind]} ${toTime(e.start)}~${toTime(e.end)}`).join(', ');
 
   return (
-    <Link to={`/rooms/${room.id}?date=${date}`} className={styles.card}>
+    <Link to={timetablePath(room.id, { date }, mode)} className={styles.card}>
       <div className={styles.head}>
         <h2 className={styles.room}>{room.roomNumber}호</h2>
         <span className={styles.capacity}>{room.capacity}명</span>

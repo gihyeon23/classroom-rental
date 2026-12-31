@@ -1,0 +1,59 @@
+.guide {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.list {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.card {
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.head h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.time {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.message {
+  margin-top: 7px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: var(--tint);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.buttons > * {
+  display: grid;
+  flex: 1;
+  height: 44px;
+  border: 1px solid #8a8a8a;
+  border-radius: 6px;
+  font-weight: 600;
+  place-items: center;
+}
