@@ -1,4 +1,6 @@
 .mine {
+  display: flex;
+  align-items: center;
   min-height: 44px;
   margin-right: -8px;
   padding: 0 8px;

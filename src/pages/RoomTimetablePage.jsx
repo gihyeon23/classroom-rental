@@ -1,12 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { useCallback, useEffect, useRef } from 'react';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { getClassroom } from '../api/classrooms.js';
+import { getMyReservation } from '../api/reservations.js';
 import { getTimetable } from '../api/timetable.js';
 import { Empty, LoadError, Loading } from '../components/LoadState.jsx';
-import Notice from '../components/Notice.jsx';
+import ModeBanner from '../components/ModeBanner.jsx';
+import PageHeader from '../components/PageHeader.jsx';
 import TimeSheet from '../components/TimeSheet.jsx';
 import Timetable from '../components/Timetable.jsx';
+import { useAuth } from '../lib/auth.jsx';
+import { modeOf, requestPath, statusPath } from '../lib/booking.js';
 import { dateParts, formatDate, isBookable, resolveDate, toMinutes, toTime, weekOf } from '../lib/date.js';
 import { buildDay, findGap } from '../lib/schedule.js';
 import { useLoad } from '../lib/useLoad.js';
@@ -16,6 +19,7 @@ import styles from './RoomTimetablePage.module.css';
 
 export default function RoomTimetablePage() {
   const { classroomId } = useParams();
+  const navigate = useNavigate();
   const now = useNow();
   const [params, setParams] = useSearchParams();
   const date = resolveDate(params.get('date'), now.date);
@@ -25,24 +29,29 @@ export default function RoomTimetablePage() {
   const room = useLoad(loadRoom);
   const timetable = useLoad(loadTimetable);
 
-  const [notice, setNotice] = useState('');
-  const closeNotice = useCallback(() => setNotice(''), []);
+  // 수정할 때는 내 신청이 잡고 있는 시간도 다시 고를 수 있다
+  const { user, checking } = useAuth();
+  const mode = modeOf(params);
+  const { edit, from } = mode;
+  const loadMine = useCallback(async () => (edit && user ? getMyReservation(user.id, edit) : null), [edit, user]);
+  const mine = useLoad(loadMine);
 
   // 고른 시간은 주소에 둔다. 로그인이나 신청서에서 돌아와도 남아 있다
   const select = useCallback(
     (selection) => {
-      const next = { date };
+      const next = { date, ...(edit && { edit }), ...(from && { from }) };
       if (selection) Object.assign(next, { start: toTime(selection.start), end: toTime(selection.end) });
       setParams(next, { replace: true });
     },
-    [date, setParams],
+    [date, edit, from, setParams],
   );
   const cancel = useCallback(() => select(null), [select]);
 
-  const ready = room.status === 'ready' && timetable.status === 'ready';
+  const loads = [room, timetable, mine];
+  const ready = !(edit && checking) && loads.every((l) => l.status === 'ready');
   const rentable = ready && room.data?.rentable;
   const day = rentable
-    ? buildDay(timetable.data.filter((e) => e.classroomId === room.data.id), date, now)
+    ? buildDay(timetable.data.filter((e) => e.classroomId === room.data.id && !isMine(e, mine.data, date)), date, now)
     : null;
 
   const wanted = params.get('date') === date && params.get('start') && params.get('end')
@@ -58,15 +67,14 @@ export default function RoomTimetablePage() {
 
   return (
     <div className={`${page.page} ${selection ? styles.withSheet : ''}`}>
-      <header className={page.header}>
-        <div className={styles.heading}>
-          <Link to={`/?date=${date}`} className={styles.back} aria-label="강의실 현황으로">
-            <ArrowLeft size={18} strokeWidth={2.25} />
-          </Link>
-          <h1 className={page.title}>{room.data ? `${room.data.roomNumber}호` : '강의실 시간표'}</h1>
-        </div>
+      <PageHeader
+        title={room.data ? `${room.data.roomNumber}호` : '강의실 시간표'}
+        back={statusPath(date, mode)}
+        backLabel="강의실 현황으로"
+      >
         {room.data && <span className={styles.capacity}>{room.data.capacity}명</span>}
-      </header>
+      </PageHeader>
+      <ModeBanner mode={mode} />
 
       <main className={page.main}>
         <div className={styles.week}>
@@ -77,7 +85,7 @@ export default function RoomTimetablePage() {
               aria-label={formatDate(d)}
               aria-pressed={d === date}
               disabled={!isBookable(d, now.date)}
-              onClick={() => d !== date && setParams({ date: d }, { replace: true })}
+              onClick={() => d !== date && setParams({ date: d, ...mode }, { replace: true })}
             >
               <span>{dateParts(d).weekday}</span>
               <strong>{dateParts(d).day}</strong>
@@ -85,13 +93,8 @@ export default function RoomTimetablePage() {
           ))}
         </div>
 
-        {(room.status === 'error' || timetable.status === 'error') ? (
-          <LoadError
-            onRetry={() => {
-              if (room.status === 'error') room.retry();
-              if (timetable.status === 'error') timetable.retry();
-            }}
-          />
+        {loads.some((l) => l.status === 'error') ? (
+          <LoadError onRetry={() => loads.filter((l) => l.status === 'error').forEach((l) => l.retry())} />
         ) : !ready ? (
           <Loading />
         ) : !room.data ? (
@@ -114,23 +117,36 @@ export default function RoomTimetablePage() {
       </main>
 
       {rentable && !selection && (
-        <footer className={styles.footer}>
+        <footer className={`${page.footer} ${styles.footer}`}>
           <button type="button" disabled>
             시간을 선택하세요
           </button>
         </footer>
       )}
       {selection && (
-        // U3, U4를 만들면 신청하기를 로그인과 신청서로 연결한다
         <TimeSheet
           gap={gap}
           selection={selection}
+          submitLabel={edit ? '변경하기' : '신청하기'}
           onChange={select}
           onClose={cancel}
-          onSubmit={() => setNotice('신청 기능은 준비 중이에요.')}
+          onSubmit={() =>
+            navigate(
+              requestPath(room.data.id, { date, start: toTime(selection.start), end: toTime(selection.end) }, mode),
+            )
+          }
         />
       )}
-      <Notice message={notice} onClose={closeNotice} />
     </div>
+  );
+}
+
+function isMine(entry, mine, date) {
+  return (
+    mine?.status === 'PENDING' &&
+    entry.kind === 'PENDING' &&
+    entry.classroomId === mine.classroomId &&
+    date === mine.date &&
+    entry.start === mine.start
   );
 }

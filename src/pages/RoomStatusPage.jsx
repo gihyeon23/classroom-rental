@@ -1,12 +1,13 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { getRentableClassrooms } from '../api/classrooms.js';
 import { getTimetable } from '../api/timetable.js';
 import DateMark from '../components/DateMark.jsx';
 import { Empty, LoadError, Loading } from '../components/LoadState.jsx';
-import Notice from '../components/Notice.jsx';
+import ModeBanner from '../components/ModeBanner.jsx';
 import RoomCard from '../components/RoomCard.jsx';
+import { modeOf } from '../lib/booking.js';
 import { dateParts, formatDate, isBookable, nextWeekday, resolveDate } from '../lib/date.js';
 import { buildDay } from '../lib/schedule.js';
 import { useLoad } from '../lib/useLoad.js';
@@ -18,8 +19,7 @@ export default function RoomStatusPage() {
   const now = useNow();
   const [params, setParams] = useSearchParams();
   const date = resolveDate(params.get('date'), now.date);
-  const [notice, setNotice] = useState('');
-  const closeNotice = useCallback(() => setNotice(''), []);
+  const mode = modeOf(params);
 
   const load = useCallback(() => Promise.all([getRentableClassrooms(), getTimetable(date)]), [date]);
   const { status, data, retry } = useLoad(load);
@@ -28,7 +28,7 @@ export default function RoomStatusPage() {
     const target = nextWeekday(date, step);
     return {
       disabled: !isBookable(target, now.date),
-      onClick: () => setParams({ date: target }, { replace: true }),
+      onClick: () => setParams({ date: target, ...mode }, { replace: true }),
     };
   };
 
@@ -36,11 +36,11 @@ export default function RoomStatusPage() {
     <div className={page.page}>
       <header className={page.header}>
         <h1 className={page.title}>강의실 대여</h1>
-        {/* U5를 만들면 내 신청 화면으로 연결한다 */}
-        <button type="button" className={styles.mine} onClick={() => setNotice('내 신청은 준비 중이에요.')}>
+        <Link to="/my" className={styles.mine}>
           내 신청
-        </button>
+        </Link>
       </header>
+      <ModeBanner mode={mode} />
       <main className={page.main}>
         <div className={styles.date}>
           <DateMark day={dateParts(date).day} />
@@ -59,14 +59,13 @@ export default function RoomStatusPage() {
         </div>
         {status === 'loading' && <Loading />}
         {status === 'error' && <LoadError onRetry={retry} />}
-        {status === 'ready' && <RoomList rooms={data[0]} timetable={data[1]} date={date} now={now} />}
+        {status === 'ready' && <RoomList rooms={data[0]} timetable={data[1]} date={date} now={now} mode={mode} />}
       </main>
-      <Notice message={notice} onClose={closeNotice} />
     </div>
   );
 }
 
-function RoomList({ rooms, timetable, date, now }) {
+function RoomList({ rooms, timetable, date, now, mode }) {
   if (rooms.length === 0) return <Empty>빌릴 수 있는 강의실이 없어요.</Empty>;
   return (
     <ul className={styles.list}>
@@ -77,6 +76,7 @@ function RoomList({ rooms, timetable, date, now }) {
             day={buildDay(timetable.filter((e) => e.classroomId === room.id), date, now)}
             date={date}
             now={now}
+            mode={mode}
           />
         </li>
       ))}

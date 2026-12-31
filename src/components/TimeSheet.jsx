@@ -4,7 +4,7 @@ import { toTime } from '../lib/date.js';
 import { changeStart, endOptions, KIND_LABEL } from '../lib/schedule.js';
 import styles from './TimeSheet.module.css';
 
-export default function TimeSheet({ gap, selection, onChange, onClose, onSubmit }) {
+export default function TimeSheet({ gap, selection, submitLabel, onChange, onClose, onSubmit }) {
   const sheetRef = useRef(null);
 
   useEffect(() => {
@@ -43,7 +43,7 @@ export default function TimeSheet({ gap, selection, onChange, onClose, onSubmit 
         onPick={(end) => onChange({ ...selection, end })}
       />
       <button type="button" className={styles.submit} onClick={onSubmit}>
-        {toTime(selection.start)}~{toTime(selection.end)} 신청하기
+        {toTime(selection.start)}~{toTime(selection.end)} {submitLabel}
       </button>
     </section>
   );

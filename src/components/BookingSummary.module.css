@@ -1,0 +1,22 @@
+.box {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 84px;
+  padding: 14px;
+  border-radius: 8px;
+  background: var(--tint);
+}
+
+.room {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.time {
+  color: var(--muted);
+}
+
+.action {
+  margin-left: auto;
+}

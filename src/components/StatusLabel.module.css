@@ -1,0 +1,29 @@
+.label {
+  flex: none;
+  padding: 1px 7px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.PENDING {
+  border: 1px dashed var(--amber);
+}
+
+.APPROVED {
+  background: var(--booked);
+  color: var(--navy);
+}
+
+.REJECTED {
+  background: #fbeeec;
+  color: var(--error);
+}
+
+.CANCELED,
+.EXPIRED {
+  border-color: var(--line);
+  color: var(--muted);
+}
