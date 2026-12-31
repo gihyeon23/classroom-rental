@@ -1,0 +1,110 @@
+.grid {
+  position: relative;
+  margin: 25px 0 9px;
+}
+
+.hour {
+  position: absolute;
+  left: 48px;
+  right: 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.hour span {
+  position: absolute;
+  top: -10px;
+  left: -48px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.lane {
+  position: absolute;
+  inset: 0 0 0 56px;
+}
+
+.slot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  padding: 2px 0 1px;
+}
+
+/* 선택한 시간 위를 눌러도 아래 빈 시간이 눌린다 */
+.passive {
+  pointer-events: none;
+  scroll-margin: 72px 0 calc(var(--sheet-height, 84px) + 16px);
+}
+
+.gap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  width: 100%;
+  border-radius: 4px;
+}
+
+.block {
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+  height: 100%;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.block strong {
+  font-weight: 600;
+}
+
+.short,
+.tiny {
+  flex-direction: row;
+  gap: 6px;
+}
+
+.tiny {
+  align-items: center;
+  padding-top: 0;
+  padding-bottom: 0;
+  font-size: 11px;
+  line-height: 1;
+}
+
+.past {
+  background: var(--past);
+  color: var(--muted);
+}
+
+.CLASS {
+  background: var(--class);
+}
+
+.APPROVED {
+  border: 1px solid var(--navy);
+  background: var(--booked);
+  color: var(--navy);
+}
+
+.PENDING {
+  border: 1px dashed var(--amber);
+  background: #fff;
+}
+
+.selected {
+  border: 2px solid var(--navy);
+  background: var(--free);
+  color: var(--navy);
+}
+
+.srOnly {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

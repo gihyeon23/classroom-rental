@@ -1,0 +1,105 @@
+.card {
+  display: block;
+  padding: 15px 15px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.card:active {
+  background: #fafafa;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 24px;
+}
+
+.room {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.capacity {
+  color: var(--muted);
+}
+
+.label {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.class {
+  background: var(--class);
+}
+
+.free {
+  background: var(--free);
+  color: var(--free-text);
+}
+
+.booked {
+  background: var(--booked);
+  color: var(--navy);
+}
+
+.text {
+  margin-top: 10px;
+  color: var(--muted);
+}
+
+.bar {
+  position: relative;
+  overflow: hidden;
+  height: 12px;
+  margin-top: 11px;
+  border-radius: 2px;
+  background: var(--free-bar);
+}
+
+.event {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.CLASS {
+  background: var(--class-bar);
+}
+
+.APPROVED {
+  border: 1px solid var(--navy);
+  background: var(--booked);
+}
+
+.PENDING {
+  border: 1px dashed var(--amber);
+  background: #fff;
+}
+
+.axis {
+  position: relative;
+  height: 18px;
+  margin-top: 9px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.axis span {
+  white-space: nowrap;
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.axis span:first-child {
+  transform: none;
+}
+
+.axis span:last-child {
+  transform: translateX(-100%);
+}
