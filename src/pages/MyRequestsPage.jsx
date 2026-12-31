@@ -7,7 +7,7 @@ import { Empty, LoadError, Loading } from '../components/LoadState.jsx';
 import Notice from '../components/Notice.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import StatusLabel from '../components/StatusLabel.jsx';
-import { useAuth } from '../lib/auth.jsx';
+import { signOutTo, useAuth } from '../lib/auth.jsx';
 import { requestPath } from '../lib/booking.js';
 import { shortDate, toMinutes } from '../lib/date.js';
 import { useLoad } from '../lib/useLoad.js';
@@ -32,7 +32,7 @@ export default function MyRequestsPage() {
   return (
     <div className={page.page}>
       <PageHeader title="내 신청" back="/" backLabel="강의실 현황으로" />
-      <main className={page.main}>
+      <main className={`${page.main} ${styles.main}`}>
         <p className={styles.guide}>
           결과는 여기에만 표시돼요. 사용 전에 꼭 확인해 주세요. 승인 전에는 수정, 승인 후에는 취소만 할 수 있어요.
         </p>
@@ -46,6 +46,7 @@ export default function MyRequestsPage() {
             ))}
           </ul>
         )}
+        <SignOut />
       </main>
       {target && (
         <CancelDialog
@@ -59,6 +60,29 @@ export default function MyRequestsPage() {
         />
       )}
       <Notice message={notice} onClose={closeNotice} />
+    </div>
+  );
+}
+
+function SignOut() {
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const leave = async () => {
+    setBusy(true);
+    setFailed(false);
+    try {
+      await signOutTo('/');
+    } catch {
+      setBusy(false);
+      setFailed(true);
+    }
+  };
+  return (
+    <div className={styles.signOut}>
+      {failed && <p role="alert">로그아웃하지 못했어요. 다시 시도해 주세요.</p>}
+      <button type="button" onClick={leave} disabled={busy}>
+        로그아웃
+      </button>
     </div>
   );
 }

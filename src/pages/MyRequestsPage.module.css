@@ -1,3 +1,9 @@
+.main {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+}
+
 .guide {
   color: var(--muted);
   font-size: 13px;
@@ -56,4 +62,22 @@
   border-radius: 6px;
   font-weight: 600;
   place-items: center;
+}
+
+/* 신청이 적어도 화면 맨 아래에 붙는다 */
+.signOut {
+  margin-top: auto;
+  padding-top: 24px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.signOut p {
+  color: var(--error);
+}
+
+.signOut button {
+  min-height: 44px;
+  padding: 0 16px;
 }

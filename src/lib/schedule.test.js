@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { addDays, addMonths, monthWeeks, resolveDate, seoulNow, weekOf } from './date.js';
-import { buildDay, changeStart, endOptions, findGap, roomStatus, selectNear } from './schedule.js';
+import { buildDay, changeStart, endOptions, findGap, roomStatus, selectableRange, selectNear } from './schedule.js';
 
 const DAY = '2027-03-10';
 const at = (h, m = 0, date = DAY) => ({ date, minutes: h * 60 + m });
@@ -33,6 +33,12 @@ test('30분에 맞지 않는 수업 앞뒤도 30분 단위로 고른다', () => 
   const gap = day.gaps[1];
   assert.deepEqual(gap.starts, [h(20), h(20.5)]);
   assert.deepEqual(endOptions(gap, h(20)), [h(20.5), h(21)]);
+});
+
+test('안내하는 빈 시간은 고를 수 있는 30분 단위 시각이다', () => {
+  const day = buildDay([e('CLASS', '19:50', '21:00')], DAY, at(16, 1));
+  assert.deepEqual(selectableRange(day.gaps[0]), { start: h(16.5), end: h(19.5) });
+  assert.deepEqual(selectableRange(day.gaps[1]), { start: h(21), end: h(22) });
 });
 
 test('시작을 바꾸면 맞지 않는 종료만 다시 잡는다', () => {

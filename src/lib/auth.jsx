@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { isAdmin } from '../api/admin.js';
-import { onUserChange } from '../api/auth.js';
+import { onUserChange, signOut } from '../api/auth.js';
 import { Loading } from '../components/LoadState.jsx';
 import { useLoad } from './useLoad.js';
 
@@ -31,11 +31,33 @@ export function useAdmin() {
   return useLoad(load);
 }
 
+// 로그아웃하면 로그인이 필요한 화면은 바로 사라진다. 그때 로그인 화면 대신 갈 주소
+let afterSignOut = null;
+
+/** 로그아웃하고 path로 간다. RequireLogin 안에서 쓴다 */
+export async function signOutTo(path) {
+  afterSignOut = path;
+  try {
+    await signOut();
+  } catch (error) {
+    afterSignOut = null;
+    throw error;
+  }
+}
+
+function LeavePage({ loginTo }) {
+  const [to] = useState(() => afterSignOut ?? loginTo);
+  useEffect(() => {
+    afterSignOut = null;
+  }, []);
+  return <Navigate to={to} replace />;
+}
+
 export function RequireLogin({ children }) {
   const { user, checking } = useAuth();
   const location = useLocation();
   if (checking) return <Loading />;
-  if (!user) return <Navigate to={loginPath(location.pathname + location.search)} replace />;
+  if (!user) return <LeavePage loginTo={loginPath(location.pathname + location.search)} />;
   return children;
 }
 

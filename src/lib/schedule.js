@@ -49,6 +49,12 @@ export function endOptions(gap, start) {
   return range(start + SLOT, Math.floor(gap.end / SLOT) * SLOT);
 }
 
+/** 빈 시간에서 실제로 고를 수 있는 처음과 끝. 16:01~19:50이면 16:30~19:30 */
+export function selectableRange(gap) {
+  const start = gap.starts[0];
+  return { start, end: endOptions(gap, start).at(-1) };
+}
+
 const defaultEnd = (gap, start) => Math.min(start + DEFAULT_LENGTH, endOptions(gap, start).at(-1));
 
 /** 누른 위치(분)와 가장 가까운 시작 시각으로 1시간을 잡는다 */
